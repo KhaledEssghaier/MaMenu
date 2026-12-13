@@ -1,0 +1,29 @@
+# Render — backend MaMenu (NestJS).
+# Dans Render : New → Blueprint → choisir ce dépôt. Les secrets sont demandés à la création.
+services:
+  - type: web
+    name: mamenu-api
+    runtime: node
+    region: frankfurt
+    plan: free # passer à « starter » avant le pilote : la formule gratuite se met en veille
+    buildCommand: npm ci --include=dev && npm run build:api
+    startCommand: npm run start:api
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/shared/**
+        - package.json
+        - package-lock.json
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: WEB_ORIGINS
+        value: https://mamenutn.netlify.app
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

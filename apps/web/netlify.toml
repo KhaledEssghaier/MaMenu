@@ -1,0 +1,8 @@
+# Netlify — frontend MaMenu.
+# Réglages dans l'interface Netlify : Base directory = (vide), Package directory = apps/web
+[build]
+  command = "npm run build:web"
+  publish = "apps/web/.next"
+
+[build.environment]
+  NODE_VERSION = "22"

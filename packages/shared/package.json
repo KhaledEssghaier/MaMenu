@@ -1,0 +1,21 @@
+{
+  "name": "@mamenu/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Types, constantes métier et thèmes communs au frontend et au backend",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
+  }
+}

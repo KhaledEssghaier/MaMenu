@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { THEMES, themeToCssVariables } from "../src/themes/themes";
-import { contrastRatio, fixAccentForText, isReadable } from "../src/lib/contrast";
+import { THEMES, themeToCssVariables } from "../src/themes";
+import { contrastRatio, fixAccentForText, isReadable } from "../src/contrast";
 
 describe("thèmes", () => {
   it("il y a 6 thèmes", () => {

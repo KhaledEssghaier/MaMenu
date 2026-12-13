@@ -1,17 +1,10 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# AGENTS.md — MaMenu
 
-## This is NOT the Next.js you know
+Monorepo npm (workspaces) : `apps/web` (Next.js 16), `apps/api` (NestJS 12, ESM), `packages/shared` (CommonJS, construit dans `dist/`).
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
+- Lire `apps/web/AGENTS.md` avant de toucher au frontend et `apps/api/AGENTS.md` avant de toucher au backend.
+- `packages/shared` doit être reconstruit (`npm run build:shared`) après chaque modification ; `npm install` le fait aussi.
+- Les modules de `apps/api/src/modules/` ne s'importent pas entre eux sauf par un service exporté ; chacun doit pouvoir devenir un microservice.
+- Les listes de `packages/shared/src/domain.ts` doivent rester identiques aux types `app.*` de `database/migrations/` (un test le vérifie).
+- Textes de l'interface : toujours dans les trois fichiers `apps/web/messages/{fr,ar,en}.json`.
+- Vérifier avant de livrer : `npm test`, `npm run test:e2e -w @mamenu/api`, `npm run typecheck`, `npm run build:web`, `npm run build:api`.
