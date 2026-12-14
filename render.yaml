@@ -1,0 +1,136 @@
+# Render — backend MaMenu : la gateway + 7 microservices.
+# Render → New → Blueprint → choisir ce dépôt.
+# Coût : la formule gratuite met chaque service en veille après 15 min sans trafic
+# (réveil ~50 s). Avant le pilote, passer au minimum la gateway, auth et order en « starter ».
+
+envVarGroups:
+  - name: mamenu-internal
+    envVars:
+      - key: INTERNAL_TOKEN
+        generateValue: true # secret commun gateway ↔ services, créé par Render
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+
+services:
+  - type: web
+    name: mamenu-gateway
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w @mamenu/backend-shared && npm run build -w @mamenu/gateway
+    startCommand: npm run start -w @mamenu/gateway
+    healthCheckPath: /health
+    buildFilter:
+      paths: ["backend/gateway/**", "backend/shared/**", "package-lock.json"]
+    envVars:
+      - fromGroup: mamenu-internal
+      - key: WEB_ORIGINS
+        value: https://mamenutn.netlify.app
+      # Adresses des services : à coller depuis Render après leur création (https://….onrender.com)
+      - key: AUTH_SERVICE_URL
+        sync: false
+      - key: ESTABLISHMENT_SERVICE_URL
+        sync: false
+      - key: MENU_SERVICE_URL
+        sync: false
+      - key: ORDER_SERVICE_URL
+        sync: false
+      - key: NOTIFICATION_SERVICE_URL
+        sync: false
+      - key: REVIEW_SERVICE_URL
+        sync: false
+      - key: BILLING_SERVICE_URL
+        sync: false
+
+  - type: web
+    name: mamenu-auth
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w @mamenu/backend-shared && npm run build -w @mamenu/auth-service
+    startCommand: npm run start -w @mamenu/auth-service
+    healthCheckPath: /health
+    buildFilter:
+      paths: ["backend/services/auth-service/**", "backend/shared/**", "package-lock.json"]
+    envVars:
+      - fromGroup: mamenu-internal
+
+  - type: web
+    name: mamenu-establishment
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w @mamenu/backend-shared && npm run build -w @mamenu/establishment-service
+    startCommand: npm run start -w @mamenu/establishment-service
+    healthCheckPath: /health
+    buildFilter:
+      paths: ["backend/services/establishment-service/**", "backend/shared/**", "package-lock.json"]
+    envVars:
+      - fromGroup: mamenu-internal
+
+  - type: web
+    name: mamenu-menu
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w @mamenu/backend-shared && npm run build -w @mamenu/menu-service
+    startCommand: npm run start -w @mamenu/menu-service
+    healthCheckPath: /health
+    buildFilter:
+      paths: ["backend/services/menu-service/**", "backend/shared/**", "package-lock.json"]
+    envVars:
+      - fromGroup: mamenu-internal
+
+  - type: web
+    name: mamenu-order
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w @mamenu/backend-shared && npm run build -w @mamenu/order-service
+    startCommand: npm run start -w @mamenu/order-service
+    healthCheckPath: /health
+    buildFilter:
+      paths: ["backend/services/order-service/**", "backend/shared/**", "package-lock.json"]
+    envVars:
+      - fromGroup: mamenu-internal
+
+  - type: web
+    name: mamenu-notification
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w @mamenu/backend-shared && npm run build -w @mamenu/notification-service
+    startCommand: npm run start -w @mamenu/notification-service
+    healthCheckPath: /health
+    buildFilter:
+      paths: ["backend/services/notification-service/**", "backend/shared/**", "package-lock.json"]
+    envVars:
+      - fromGroup: mamenu-internal
+
+  - type: web
+    name: mamenu-review
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w @mamenu/backend-shared && npm run build -w @mamenu/review-service
+    startCommand: npm run start -w @mamenu/review-service
+    healthCheckPath: /health
+    buildFilter:
+      paths: ["backend/services/review-service/**", "backend/shared/**", "package-lock.json"]
+    envVars:
+      - fromGroup: mamenu-internal
+
+  - type: web
+    name: mamenu-billing
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w @mamenu/backend-shared && npm run build -w @mamenu/billing-service
+    startCommand: npm run start -w @mamenu/billing-service
+    healthCheckPath: /health
+    buildFilter:
+      paths: ["backend/services/billing-service/**", "backend/shared/**", "package-lock.json"]
+    envVars:
+      - fromGroup: mamenu-internal

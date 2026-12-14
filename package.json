@@ -2,32 +2,28 @@
   "name": "mamenu",
   "version": "0.1.0",
   "private": true,
+  "description": "MaMenu — menu QR et commande à table. Frontend Next.js + backend en microservices Express.",
+  "workspaces": [
+    "backend/shared",
+    "backend/gateway",
+    "backend/services/*",
+    "frontend"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "test": "vitest run",
-    "typecheck": "next typegen && tsc --noEmit"
-  },
-  "dependencies": {
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.120.0",
-    "next": "16.5.1",
-    "next-intl": "^4.17.2",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "postinstall": "npm run build -w @mamenu/backend-shared",
+    "dev": "concurrently -k -n front,back -c magenta,cyan \"npm:dev:frontend\" \"npm:dev:backend\"",
+    "dev:frontend": "npm run dev -w @mamenu/frontend",
+    "dev:backend": "concurrently -k -n gateway,auth,etab,menu,order,notif,review,billing \"npm run dev -w @mamenu/gateway\" \"npm run dev -w @mamenu/auth-service\" \"npm run dev -w @mamenu/establishment-service\" \"npm run dev -w @mamenu/menu-service\" \"npm run dev -w @mamenu/order-service\" \"npm run dev -w @mamenu/notification-service\" \"npm run dev -w @mamenu/review-service\" \"npm run dev -w @mamenu/billing-service\"",
+    "build": "npm run build --workspaces --if-present",
+    "build:backend": "npm run build -w @mamenu/backend-shared && npm run build -w @mamenu/gateway -w @mamenu/auth-service -w @mamenu/establishment-service -w @mamenu/menu-service -w @mamenu/order-service -w @mamenu/notification-service -w @mamenu/review-service -w @mamenu/billing-service",
+    "build:frontend": "npm run build -w @mamenu/frontend",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.1",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5",
-    "vite": "^8.4.2",
-    "vitest": "^5.1.2"
+    "concurrently": "^10.1.0"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }

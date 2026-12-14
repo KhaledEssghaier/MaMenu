@@ -1,17 +1,11 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# AGENTS.md — MaMenu
 
-## This is NOT the Next.js you know
+Dépôt npm (workspaces) en deux moitiés : `frontend/` (Next.js 16) et `backend/` (microservices Express 5 en TypeScript, ESM, NodeNext).
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
+- Frontend : lire `frontend/AGENTS.md` avant d'écrire du code Next.js. Le frontend n'appelle que la gateway (`NEXT_PUBLIC_API_URL`), jamais un service.
+- Backend : chaque service se construit avec `createServiceApp` de `@mamenu/backend-shared` (jeton interne, `/health`, erreurs JSON). Ne pas réécrire ces mécanismes dans un service.
+- La carte `SERVICES` de `backend/shared/src/services.ts` est la seule source pour les routes, ports et tables. Un service ne touche qu'à ses propres tables.
+- `backend/shared` doit être reconstruit après modification (`npm run build -w @mamenu/backend-shared`) ; `npm install` le fait aussi.
+- Imports relatifs du backend : extension `.js` obligatoire (NodeNext).
+- Textes de l'interface : toujours dans les trois fichiers `frontend/messages/{fr,ar,en}.json`.
+- Vérifier avant de livrer : `npm test`, `npm run typecheck`, `npm run build`, puis `npm run dev:backend` et `curl localhost:4000/health/services`.

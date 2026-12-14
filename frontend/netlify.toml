@@ -1,0 +1,8 @@
+# Netlify — frontend MaMenu.
+# Interface Netlify : Base directory = (vide), Package directory = frontend
+[build]
+  command = "npm run build:frontend"
+  publish = "frontend/.next"
+
+[build.environment]
+  NODE_VERSION = "22"
