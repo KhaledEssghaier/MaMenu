@@ -13,7 +13,7 @@ import {
 } from "../src/domain.js";
 
 const migration = readFileSync(
-  join(import.meta.dirname, "../../database/migrations/20261213000001_schema_initial.sql"),
+  join(import.meta.dirname, "../../../database/migrations/20261213000001_schema_initial.sql"),
   "utf8",
 );
 

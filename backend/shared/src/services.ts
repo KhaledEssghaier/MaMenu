@@ -10,6 +10,8 @@ export interface ServiceDefinition {
   port: number;
   /** Variable d'environnement de la gateway qui donne l'adresse du service */
   urlEnv: string;
+  /** Rôle de base de données du service (droits limités à ses tables) */
+  dbRole: string;
   /** Tables de la base dont le service est propriétaire */
   tables: readonly string[];
   /** Étape de développement où le service est construit */
@@ -22,15 +24,24 @@ export const GATEWAY_PORT = 4000;
 export const SERVICES = [
   {
     name: "auth-service",
+    dbRole: "svc_auth",
     route: "auth",
     port: 4001,
     urlEnv: "AUTH_SERVICE_URL",
-    tables: ["platform_admins", "staff", "admin_audit_log"],
+    tables: [
+      "platform_admins",
+      "staff",
+      "admin_audit_log",
+      "staff_devices",
+      "device_link_codes",
+      "staff_sessions",
+    ],
     step: 1,
     description: "Connexions : patron par e-mail, équipe par nom et PIN, Admin avec double authentification",
   },
   {
     name: "establishment-service",
+    dbRole: "svc_establishment",
     route: "establishments",
     port: 4002,
     urlEnv: "ESTABLISHMENT_SERVICE_URL",
@@ -40,6 +51,7 @@ export const SERVICES = [
   },
   {
     name: "menu-service",
+    dbRole: "svc_menu",
     route: "menu",
     port: 4003,
     urlEnv: "MENU_SERVICE_URL",
@@ -58,6 +70,7 @@ export const SERVICES = [
   },
   {
     name: "order-service",
+    dbRole: "svc_order",
     route: "orders",
     port: 4004,
     urlEnv: "ORDER_SERVICE_URL",
@@ -76,6 +89,7 @@ export const SERVICES = [
   },
   {
     name: "notification-service",
+    dbRole: "svc_notification",
     route: "notifications",
     port: 4005,
     urlEnv: "NOTIFICATION_SERVICE_URL",
@@ -85,6 +99,7 @@ export const SERVICES = [
   },
   {
     name: "review-service",
+    dbRole: "svc_review",
     route: "reviews",
     port: 4006,
     urlEnv: "REVIEW_SERVICE_URL",
@@ -94,6 +109,7 @@ export const SERVICES = [
   },
   {
     name: "billing-service",
+    dbRole: "svc_billing",
     route: "billing",
     port: 4007,
     urlEnv: "BILLING_SERVICE_URL",
@@ -102,6 +118,9 @@ export const SERVICES = [
     description: "Formules Standard et Premium, essai 14 jours, parrainage, paiements",
   },
 ] as const satisfies readonly ServiceDefinition[];
+
+/** Tables communes à tous les services : évènements échangés entre eux. */
+export const SHARED_TABLES = ["service_events", "service_event_cursors"] as const;
 
 export type ServiceName = (typeof SERVICES)[number]["name"];
 

@@ -1,0 +1,54 @@
+# Base de données MaMenu (Supabase / PostgreSQL)
+
+```
+database/
+├── migrations/   Changements du schéma, à lancer dans l'ordre, une seule fois chacun
+├── tests/        Tests à lancer dans l'éditeur SQL de Supabase après les migrations
+└── setup/        Scripts d'installation (rôles des services, imitation locale de Supabase)
+```
+
+## Migrations
+
+| N° | Fichier | Contenu |
+| --- | --- | --- |
+| 1 | `20261213000001_schema_initial.sql` | Les 27 tables, règles d'accès par établissement, PIN, commandes, avis |
+| 2 | `20261214000001_microservices.sql` | Un rôle par microservice limité à ses tables ; appareils liés ; sessions de 12 h ; évènements entre services |
+
+Une nouvelle modification de la base = un **nouveau fichier** `AAAAMMJJ000001_description.sql`. On ne modifie jamais une migration déjà lancée.
+
+## Installer sur un projet Supabase (test d'abord)
+
+1. Éditeur SQL : lancer la migration 1, puis la migration 2.
+2. Lancer `tests/test_schema_supabase.sql` → « 14 tests réussis sur 14 ».
+3. Lancer `tests/test_microservices_supabase.sql` → « 9 tests réussis sur 9 ».
+   L'erreur finale de chaque test est volontaire : elle annule les données de test.
+4. Quand les services seront branchés à la base (étape 1) : remplir et lancer `setup/activer_roles_services.sql`. Les mots de passe ne vont que dans Render.
+
+## Qui possède quoi
+
+Chaque table appartient à **un seul** microservice, et la base l'impose : le rôle `svc_menu` ne peut ni lire les commandes ni voir les PIN.
+
+| Service | Rôle | Tables |
+| --- | --- | --- |
+| auth-service | `svc_auth` | platform_admins, staff, admin_audit_log, staff_devices, device_link_codes, staff_sessions |
+| establishment-service | `svc_establishment` | establishments, themes, dining_tables, tv_screens |
+| menu-service | `svc_menu` | menu_schedules, categories, products, product_schedules, option_groups, options, upsell_rules, menu_visits |
+| order-service | `svc_order` | customers, order_counters, orders, order_client_tokens, order_items, order_events, order_messages, table_calls |
+| notification-service | `svc_notification` | push_subscriptions |
+| review-service | `svc_review` | reviews |
+| billing-service | `svc_billing` | subscriptions, subscription_payments |
+| tous | — | service_events, service_event_cursors (évènements entre services) |
+
+## Évènements entre services
+
+Sans broker de messages : un service écrit dans `service_events` (par exemple `order.ready`), Postgres prévient aussitôt les services à l'écoute sur le canal `service_events`, et chacun note dans `service_event_cursors` le dernier évènement traité. Un service ne peut publier qu'en son propre nom.
+
+## Tester en local (facultatif, Postgres 15+)
+
+```bash
+createdb mamenu_test
+psql -d mamenu_test -f setup/supabase_stub_local.sql   # LOCAL UNIQUEMENT
+psql -d mamenu_test -f migrations/20261213000001_schema_initial.sql
+psql -d mamenu_test -f migrations/20261214000001_microservices.sql
+psql -d mamenu_test -f tests/test_microservices_supabase.sql
+```

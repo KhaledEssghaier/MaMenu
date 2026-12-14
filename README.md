@@ -19,8 +19,8 @@ backend/
 │   ├── notification-service 4005  Notifications Web Push
 │   ├── review-service       4006  Avis clients, statistiques
 │   └── billing-service      4007  Formules, essai 14 jours, parrainage
-├── shared/                  Code commun : configuration, journaux, erreurs, sécurité, carte des services
-└── database/                Schéma Supabase (migrations) et ses tests
+└── shared/                  Code commun : configuration, journaux, erreurs, sécurité, carte des services
+database/                    Base Supabase : migrations, tests, rôles des services (voir database/README.md)
 ```
 
 ## Comment une requête circule
@@ -42,10 +42,9 @@ Téléphone ──► frontend ──► gateway :4000 ──► /api/menu/...  
 
 ## Base de données
 
-Tous les services utilisent la même base Supabase, mais **chaque table appartient à un seul service** (liste dans `backend/shared/src/services.ts`). Un service ne lit ni n'écrit jamais les tables d'un autre : il lui demande par la gateway. Un test vérifie que les 27 tables sont bien réparties.
+Tous les services utilisent la même base Supabase, mais **chaque table appartient à un seul service, et la base l'impose** : chaque service se connecte avec son propre rôle (`svc_menu`, `svc_order`…) qui n'a de droits que sur ses tables. Les services échangent des évènements (« commande prête »…) par la table `service_events`, sans broker.
 
-1. Sur le projet Supabase de test, lancer `backend/database/migrations/20261213000001_schema_initial.sql` dans l'éditeur SQL.
-2. Lancer `backend/database/tests/test_schema_supabase.sql` : « 14 tests réussis sur 14 » attendu (l'erreur finale est volontaire).
+Installation, tests et tableau « qui possède quoi » : voir [`database/README.md`](database/README.md).
 
 ## Démarrer en local
 
@@ -71,7 +70,7 @@ Puis ouvrir http://localhost:3000/fr/statut : la page montre si chaque service r
 ## Ajouter un microservice
 
 1. Copier un service existant dans `backend/services/<nom>-service` et changer son nom dans `package.json`.
-2. L'ajouter à la carte `SERVICES` de `backend/shared/src/services.ts` (route, port, tables).
+2. L'ajouter à la carte `SERVICES` de `backend/shared/src/services.ts` (route, port, rôle, tables), et créer son rôle dans une nouvelle migration.
 3. L'ajouter à `dev:backend` dans le `package.json` racine et à `render.yaml`.
 
 La gateway le prend en compte automatiquement.
@@ -82,7 +81,7 @@ La gateway le prend en compte automatiquement.
 | --- | --- | --- |
 | Frontend | Netlify | `frontend/netlify.toml` (Package directory : `frontend`) |
 | Gateway et services | Render | `render.yaml` (8 services, secret interne généré par Render) |
-| Base et photos | Supabase | `backend/database/` |
+| Base et photos | Supabase | `database/` |
 
 ## Langues
 
