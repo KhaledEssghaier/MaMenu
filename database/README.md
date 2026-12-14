@@ -22,7 +22,18 @@ Une nouvelle modification de la base = un **nouveau fichier** `AAAAMMJJ000001_de
 2. Lancer `tests/test_schema_supabase.sql` → « 14 tests réussis sur 14 ».
 3. Lancer `tests/test_microservices_supabase.sql` → « 9 tests réussis sur 9 ».
    L'erreur finale de chaque test est volontaire : elle annule les données de test.
-4. Quand les services seront branchés à la base (étape 1) : remplir et lancer `setup/activer_roles_services.sql`. Les mots de passe ne vont que dans Render.
+4. Brancher les services : voir « Connecter les services à la base » ci-dessous.
+
+## Connecter les services à la base
+
+Chaque microservice se connecte avec **son propre rôle** et refuse de démarrer avec le compte `postgres`.
+
+1. Générer 7 mots de passe différents sur le Mac : `openssl rand -hex 24` (une fois par service).
+2. Dans l'éditeur SQL de Supabase, lancer `setup/activer_roles_services.sql` après y avoir mis ces mots de passe. **Ne pas enregistrer** le fichier rempli.
+3. Dans Supabase → **Connect** → « Transaction pooler », copier l'adresse et remplacer l'utilisateur `postgres.REF` par celui du service :
+   `postgresql://svc_menu.REF:MOT_DE_PASSE@aws-0-eu-west-2.pooler.supabase.com:6543/postgres`
+4. Dans Render, pour chaque service (`mamenu-auth`, `mamenu-menu`…) → **Environment** → ajouter `DATABASE_URL` avec son adresse.
+5. Vérifier : `https://mamenu-gateway.onrender.com/health/services` doit rester entièrement « ok » ; chaque service vérifie aussi qu'il est connecté avec le bon rôle.
 
 ## Qui possède quoi
 

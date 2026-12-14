@@ -1,4 +1,4 @@
-import { getService } from "@mamenu/backend-shared";
+import { getService, type ServiceContext } from "@mamenu/backend-shared";
 import { Router } from "express";
 
 /**
@@ -6,7 +6,7 @@ import { Router } from "express";
  * Avis clients, alerte d'avis négatif, statistiques.
  * Construit à l'étape 4 : pour l'instant, seule la description du service est exposée.
  */
-export function createRouter(): Router {
+export function createRouter({ db }: ServiceContext): Router {
   const router = Router();
   const service = getService("review-service");
 
@@ -17,6 +17,7 @@ export function createRouter(): Router {
       tables: service.tables,
       step: service.step,
       status: "à construire",
+      database: db ? "configurée" : "non configurée",
     });
   });
 
