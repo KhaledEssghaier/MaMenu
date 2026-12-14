@@ -13,18 +13,20 @@ import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import { pinoHttp } from "pino-http";
+import { authenticate, createSessionChecker, type SessionChecker } from "./authenticate.js";
 
 export interface GatewayConfig {
   internalToken: string;
+  /** Secret des jetons MaMenu (partagé avec auth-service) */
+  authJwtSecret: string;
+  /** Vérification des sessions d'équipe (remplaçable dans les tests) */
+  checkSession?: SessionChecker;
   webOrigins: string[];
   rateLimitPerMinute: number;
   /** Adresse de chaque service, par nom */
   serviceUrls: Record<string, string>;
   logger: Logger;
 }
-
-/** En-têtes qu'un client n'a jamais le droit d'envoyer lui-même aux services. */
-const RESERVED_HEADERS = ["x-internal-token", "x-user-id", "x-user-role", "x-establishment-id"];
 
 /**
  * Seule porte d'entrée du backend. Elle :
@@ -33,7 +35,11 @@ const RESERVED_HEADERS = ["x-internal-token", "x-user-id", "x-user-role", "x-est
  * - donne l'état de tous les services sur /health/services.
  */
 export function createGatewayApp(config: GatewayConfig): Express {
-  const { internalToken, webOrigins, rateLimitPerMinute, serviceUrls, logger } = config;
+  const { internalToken, webOrigins, rateLimitPerMinute, serviceUrls, logger, authJwtSecret } = config;
+  const checkSession =
+    config.checkSession ??
+    createSessionChecker({ authServiceUrl: serviceUrls["auth-service"], internalToken, logger });
+  const authenticateRequest = authenticate({ secret: authJwtSecret, checkSession });
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", 1); // derrière l'hébergeur (Render), pour la vraie IP du client
@@ -41,7 +47,13 @@ export function createGatewayApp(config: GatewayConfig): Express {
   app.use(requestId);
   app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url?.startsWith("/health") ?? false } }));
   app.use(helmet());
-  app.use(cors({ origin: webOrigins, credentials: true }));
+  app.use(
+    cors({
+      origin: webOrigins,
+      credentials: true,
+      allowedHeaders: ["content-type", "authorization", "x-device-token", "x-request-id"],
+    }),
+  );
 
   app.get("/health", (_req, res) => {
     res.json({ service: "gateway", status: "ok" });
@@ -70,17 +82,12 @@ export function createGatewayApp(config: GatewayConfig): Express {
   );
 
   for (const service of SERVICES) {
-    app.use(`/api/${service.route}`, stripReservedHeaders, proxyTo(service, serviceUrls[service.name], internalToken, logger));
+    app.use(`/api/${service.route}`, authenticateRequest, proxyTo(service, serviceUrls[service.name], internalToken, logger));
   }
 
   app.use(notFoundHandler);
   app.use(errorHandler(logger));
   return app;
-}
-
-function stripReservedHeaders(req: Request, _res: Response, next: () => void) {
-  for (const header of RESERVED_HEADERS) delete req.headers[header];
-  next();
 }
 
 function proxyTo(service: ServiceDefinition, target: string, internalToken: string, logger: Logger) {

@@ -8,6 +8,8 @@ envVarGroups:
     envVars:
       - key: INTERNAL_TOKEN
         generateValue: true # secret commun gateway ↔ services, créé par Render
+      - key: AUTH_JWT_SECRET
+        generateValue: true # signe les jetons de connexion (auth-service) ; vérifié par la gateway
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
@@ -56,6 +58,13 @@ services:
       paths: ["backend/services/auth-service/**", "backend/shared/**", "package-lock.json"]
     envVars:
       - fromGroup: mamenu-internal
+      - key: ESTABLISHMENT_SERVICE_URL
+        value: https://mamenu-establishment.onrender.com
+      - key: WEB_URL
+        value: https://mamenutn.netlify.app
+      - key: SUPABASE_URL
+        value: https://snxqkvccuozorailyyhl.supabase.co
+      # À ajouter dans Render (Environment) : SUPABASE_ANON_KEY (clé « publishable » / anon) et DATABASE_URL
 
   - type: web
     name: mamenu-establishment

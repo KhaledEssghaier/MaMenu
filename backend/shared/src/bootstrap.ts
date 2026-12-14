@@ -10,6 +10,10 @@ export interface ServiceContext {
   /** null tant que DATABASE_URL n'est pas configurée */
   db: Database | null;
   logger: Logger;
+  /** Jeton interne, pour appeler les routes /internal d'un autre service */
+  internalToken: string;
+  /** Variables d'environnement brutes (chaque service vérifie les siennes) */
+  env: Record<string, string | undefined>;
 }
 
 export interface ServiceDefinitionOptions {
@@ -19,14 +23,19 @@ export interface ServiceDefinitionOptions {
 
 /** Construit l'application Express d'un service (utilisé aussi par les tests). */
 export function buildService(
-  options: ServiceDefinitionOptions & { internalToken: string; logger: Logger; db: Database | null },
+  options: ServiceDefinitionOptions & {
+    internalToken: string;
+    logger: Logger;
+    db: Database | null;
+    env?: Record<string, string | undefined>;
+  },
 ) {
-  const { name, createRouter, internalToken, logger, db } = options;
+  const { name, createRouter, internalToken, logger, db, env = process.env } = options;
   return createServiceApp({
     name,
     logger,
     internalToken,
-    router: createRouter({ db, logger }),
+    router: createRouter({ db, logger, internalToken, env }),
     healthChecks: db ? { database: () => db.ping() } : {},
   });
 }

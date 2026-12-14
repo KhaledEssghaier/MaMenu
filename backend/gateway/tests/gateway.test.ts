@@ -1,6 +1,6 @@
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
-import { createLogger, SERVICES } from "@mamenu/backend-shared";
+import { createLogger, SERVICES, signToken } from "@mamenu/backend-shared";
 import express from "express";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -8,6 +8,9 @@ import { createGatewayApp } from "../src/app.js";
 import { loadGatewayEnv } from "../src/env.js";
 
 const TOKEN = "jeton-interne-de-test-assez-long";
+const JWT_SECRET = "secret-des-jetons-pour-les-tests-0123456789";
+const inOneHour = () => new Date(Date.now() + 3600_000);
+const revokedSessions = new Set<string>();
 
 /** Faux service menu : renvoie ce qu'il a reçu, pour vérifier la gateway. */
 let fakeMenu: Server;
@@ -26,6 +29,9 @@ beforeAll(async () => {
       body: req.body,
       internalToken: req.headers["x-internal-token"],
       userId: req.headers["x-user-id"] ?? null,
+      userKind: req.headers["x-user-kind"] ?? null,
+      establishmentId: req.headers["x-establishment-id"] ?? null,
+      role: req.headers["x-user-role"] ?? null,
       requestId: req.headers["x-request-id"],
     });
   });
@@ -43,6 +49,8 @@ function gateway(rateLimitPerMinute = 300) {
   serviceUrls["menu-service"] = fakeMenuUrl;
   return createGatewayApp({
     internalToken: TOKEN,
+    authJwtSecret: JWT_SECRET,
+    checkSession: async (sid: string) => !revokedSessions.has(sid),
     webOrigins: ["https://mamenu.example"],
     rateLimitPerMinute,
     serviceUrls,
@@ -111,10 +119,60 @@ describe("API Gateway", () => {
   });
 });
 
+describe("connexion à travers la gateway", () => {
+  const staffClaims = { kind: "staff" as const, sub: "staff-1", est: "cafe-1", role: "waiter", sid: "sess-1" };
+
+  it("transmet au service qui est connecté (patron)", async () => {
+    const token = await signToken({ kind: "owner", sub: "owner-1", email: "p@cafe.tn" }, JWT_SECRET, inOneHour());
+    const res = await request(gateway()).get("/api/menu/x").set("Authorization", `Bearer ${token}`).expect(200);
+    expect(res.body).toMatchObject({ userId: "owner-1", userKind: "owner" });
+  });
+
+  it("transmet le café et le rôle d'un employé", async () => {
+    const token = await signToken(staffClaims, JWT_SECRET, inOneHour());
+    const res = await request(gateway()).get("/api/menu/x").set("Authorization", `Bearer ${token}`).expect(200);
+    expect(res.body).toMatchObject({ userId: "staff-1", userKind: "staff", establishmentId: "cafe-1", role: "waiter" });
+  });
+
+  it("refuse un jeton faux ou expiré au lieu de l'ignorer", async () => {
+    await request(gateway()).get("/api/menu/x").set("Authorization", "Bearer n.importe.quoi").expect(401);
+    const expired = await signToken(staffClaims, JWT_SECRET, new Date(Date.now() - 1000));
+    const res = await request(gateway()).get("/api/menu/x").set("Authorization", `Bearer ${expired}`).expect(401);
+    expect(res.body.error.code).toBe("invalid_token");
+  });
+
+  it("refuse un employé dont la session a été coupée par le patron", async () => {
+    const token = await signToken({ ...staffClaims, sid: "sess-coupee" }, JWT_SECRET, inOneHour());
+    revokedSessions.add("sess-coupee");
+    const res = await request(gateway()).get("/api/menu/x").set("Authorization", `Bearer ${token}`).expect(401);
+    expect(res.body.error.code).toBe("session_revoked");
+  });
+
+  it("ignore un client qui prétend être patron par des en-têtes", async () => {
+    const res = await request(gateway())
+      .get("/api/menu/x")
+      .set("x-user-kind", "owner")
+      .set("x-establishment-id", "cafe-vole")
+      .set("x-user-role", "manager")
+      .expect(200);
+    expect(res.body).toMatchObject({ userId: null, userKind: null, establishmentId: null, role: null });
+  });
+
+  it("bloque les routes /internal réservées aux services", async () => {
+    await request(gateway()).get("/api/auth/internal/sessions/x").expect(404);
+    await request(gateway()).get("/api/menu/internal").expect(404);
+    await request(gateway()).get("/api/menu/a/INTERNAL/b").expect(404);
+  });
+});
+
 describe("configuration de la gateway", () => {
   it("donne par défaut l'adresse locale de chaque service", () => {
     const env = loadGatewayEnv({});
     expect(env.PORT).toBe(4000);
     expect(env.MENU_SERVICE_URL).toBe("http://localhost:4003");
+  });
+
+  it("refuse le secret de développement des jetons en production", () => {
+    expect(() => loadGatewayEnv({ NODE_ENV: "production", INTERNAL_TOKEN: "x".repeat(40) })).toThrow(/AUTH_JWT_SECRET/);
   });
 });

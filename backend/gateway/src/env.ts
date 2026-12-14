@@ -1,4 +1,4 @@
-import { GATEWAY_PORT, loadEnv, SERVICES } from "@mamenu/backend-shared";
+import { DEV_JWT_SECRET, GATEWAY_PORT, loadEnv, SERVICES } from "@mamenu/backend-shared";
 import { z } from "zod";
 
 // Une adresse par microservice, par défaut celle du service lancé en local.
@@ -20,12 +20,18 @@ export const gatewayEnvShape = {
     ),
   /** Nombre maximum de requêtes par minute et par adresse IP */
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(300),
+  /** Secret partagé avec auth-service pour vérifier les jetons MaMenu */
+  AUTH_JWT_SECRET: z.string().min(32).default(DEV_JWT_SECRET),
   ...serviceUrls,
 };
 
 export type GatewayEnv = ReturnType<typeof loadGatewayEnv>;
 
 export function loadGatewayEnv(raw: Record<string, string | undefined> = process.env) {
-  return loadEnv(gatewayEnvShape, raw) as ReturnType<typeof loadEnv<typeof gatewayEnvShape>> &
+  const env = loadEnv(gatewayEnvShape, raw) as ReturnType<typeof loadEnv<typeof gatewayEnvShape>> &
     Record<string, string>;
+  if (env.NODE_ENV === "production" && env.AUTH_JWT_SECRET === DEV_JWT_SECRET) {
+    throw new Error("Configuration invalide : AUTH_JWT_SECRET doit être un vrai secret en production.");
+  }
+  return env;
 }

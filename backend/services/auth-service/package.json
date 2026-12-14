@@ -15,6 +15,7 @@
   "dependencies": {
     "@mamenu/backend-shared": "*",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

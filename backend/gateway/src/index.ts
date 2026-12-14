@@ -7,6 +7,7 @@ const logger = createLogger("gateway", env.LOG_LEVEL);
 
 const app = createGatewayApp({
   internalToken: env.INTERNAL_TOKEN,
+  authJwtSecret: env.AUTH_JWT_SECRET,
   webOrigins: env.WEB_ORIGINS,
   rateLimitPerMinute: env.RATE_LIMIT_PER_MINUTE,
   serviceUrls: Object.fromEntries(SERVICES.map((s) => [s.name, env[s.urlEnv]])),
