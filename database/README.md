@@ -63,3 +63,18 @@ psql -d mamenu_test -f migrations/20261213000001_schema_initial.sql
 psql -d mamenu_test -f migrations/20261214000001_microservices.sql
 psql -d mamenu_test -f tests/test_microservices_supabase.sql
 ```
+
+## Tests du code sur une base réelle
+
+Après les étapes « Tester en local », activer les rôles utilisés par les tests puis lancer :
+
+```bash
+TEST_DB_MENU_URL=postgresql://svc_menu:…@localhost:5432/mamenu_test \
+TEST_DB_AUTH_URL=postgresql://svc_auth:…@localhost:5432/mamenu_test \
+TEST_DB_ESTABLISHMENT_URL=postgresql://svc_establishment:…@localhost:5432/mamenu_test \
+TEST_DB_ADMIN_URL=postgresql://postgres:…@localhost:5432/mamenu_test \
+npm test
+```
+
+Sans ces variables, ces tests sont simplement sautés.
+
