@@ -149,6 +149,29 @@ export function createAuthRouter(deps: AuthDependencies): Router {
     }),
   );
 
+  router.post(
+    "/owner/confirm",
+    attemptsLimiter(limits.login),
+    handle(async (req, res) => {
+      const body = parseInput(
+        z.object({ tokenHash: z.string().min(10).max(200), type: z.enum(["signup", "email"]).default("email") }),
+        req.body,
+      );
+      await provider().confirmEmail(body.tokenHash, body.type);
+      res.json({ status: "confirmed" });
+    }),
+  );
+
+  router.post(
+    "/owner/password-update",
+    attemptsLimiter(limits.login),
+    handle(async (req, res) => {
+      const body = parseInput(z.object({ tokenHash: z.string().min(10).max(200), password }), req.body);
+      await provider().updatePasswordWithRecovery(body.tokenHash, body.password);
+      res.json({ status: "password_updated" });
+    }),
+  );
+
   router.get("/me", requireUser(), (req, res) => {
     res.json({ user: req.user });
   });

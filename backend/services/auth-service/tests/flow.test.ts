@@ -41,6 +41,8 @@ const fakeOwnerAuth: OwnerAuthProvider = {
     return owner ? { userId: owner.id, email: owner.email } : null;
   },
   async sendPasswordReset() {},
+  async confirmEmail() {},
+  async updatePasswordWithRecovery() {},
 };
 
 describe.skipIf(!AUTH_URL || !EST_URL || !ADMIN_URL)("parcours des connexions (base réelle)", () => {
