@@ -28,6 +28,7 @@ function slugify(name: string): string {
 
 export function ProHome() {
   const t = useTranslations("proHome");
+  const tMenu = useTranslations("menuPage");
   const { ready, email, call, logout } = useOwner();
   const message = useApiErrorMessage();
   const [cafes, setCafes] = useState<Cafe[] | null>(null);
@@ -112,9 +113,14 @@ export function ProHome() {
                   mamenu.tn/m/{cafe.slug}
                 </p>
               </div>
-              <Link href="/pro/equipe" onClick={() => session.setCafe(cafe.id)} className="btn-primary self-start">
-                {t("manageTeam")}
-              </Link>
+              <div className="flex flex-wrap gap-2">
+                <Link href="/pro/menu" onClick={() => session.setCafe(cafe.id)} className="btn-primary">
+                  {tMenu("nav")}
+                </Link>
+                <Link href="/pro/equipe" onClick={() => session.setCafe(cafe.id)} className="btn-ghost">
+                  {t("manageTeam")}
+                </Link>
+              </div>
             </li>
           ))}
         </ul>

@@ -1,5 +1,4 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import { HttpError, type ServiceClient } from "@mamenu/backend-shared";
 import type { Request } from "express";
 import { rateLimit } from "express-rate-limit";
 
@@ -38,24 +37,4 @@ export function attemptsLimiter(perMinute: number) {
   });
 }
 
-/**
- * Vérifie auprès d'establishment-service que l'utilisateur est bien le patron
- * du café. Petit cache : un café ne change pas de patron.
- */
-export function createOwnershipChecker(establishments: ServiceClient) {
-  const cache = new Map<string, { ownerId: string; until: number }>();
-  return async (establishmentId: string, userId: string): Promise<void> => {
-    let entry = cache.get(establishmentId);
-    if (!entry || entry.until < Date.now()) {
-      const { ownerId } = await establishments.get<{ ownerId: string }>(
-        `/internal/${encodeURIComponent(establishmentId)}/owner`,
-      );
-      entry = { ownerId, until: Date.now() + 60_000 };
-      cache.set(establishmentId, entry);
-    }
-    if (entry.ownerId !== userId) {
-      // 404 et non 403 : ne pas révéler l'existence d'un café qui n'est pas le sien
-      throw new HttpError(404, "not_found", "Café introuvable");
-    }
-  };
-}
+export { createOwnershipChecker } from "@mamenu/backend-shared";

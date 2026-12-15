@@ -29,7 +29,7 @@ services:
     envVars:
       - fromGroup: mamenu-internal
       - key: WEB_ORIGINS
-        value: https://mamenutn.vercel.app,https://mamenutn.netlify.app
+        value: https://mamenutn.vercel.app
       # Adresses des services : à coller depuis Render après leur création (https://….onrender.com)
       - key: AUTH_SERVICE_URL
         sync: false
@@ -91,6 +91,9 @@ services:
       paths: ["backend/services/menu-service/**", "backend/shared/**", "package-lock.json"]
     envVars:
       - fromGroup: mamenu-internal
+      - key: ESTABLISHMENT_SERVICE_URL
+        value: https://mamenu-establishment.onrender.com
+      # À ajouter dans Render (Environment) : DATABASE_URL (rôle svc_menu)
 
   - type: web
     name: mamenu-order

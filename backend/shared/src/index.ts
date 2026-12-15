@@ -9,3 +9,4 @@ export * from "./service-app.js";
 export * from "./services.js";
 export * from "./service-client.js";
 export * from "./validation.js";
+export * from "./ownership.js";

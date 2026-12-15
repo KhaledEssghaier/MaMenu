@@ -13,6 +13,7 @@ database/
 | --- | --- | --- |
 | 1 | `20261213000001_schema_initial.sql` | Les 27 tables, règles d'accès par établissement, PIN, commandes, avis |
 | 2 | `20261214000001_microservices.sql` | Un rôle par microservice limité à ses tables ; appareils liés ; sessions de 12 h ; évènements entre services |
+| 3 | `20261215000001_garde_produits_services.sql` | La garde des produits laisse écrire menu-service (rôle `svc_menu`) |
 
 Une nouvelle modification de la base = un **nouveau fichier** `AAAAMMJJ000001_description.sql`. On ne modifie jamais une migration déjà lancée.
 

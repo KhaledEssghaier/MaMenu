@@ -626,7 +626,8 @@
     "service_unavailable": "Le serveur se réveille. Réessayez dans quelques secondes.",
     "dependency_unavailable": "Le serveur se réveille. Réessayez dans quelques secondes.",
     "invalid_link": "Ce lien n'est plus valable. Demandez-en un nouveau.",
-    "same_password": "Choisissez un mot de passe différent de l'ancien."
+    "same_password": "Choisissez un mot de passe différent de l'ancien.",
+    "menu_not_empty": "Le menu contient déjà des catégories."
   },
   "proHome": {
     "title": "Mes cafés",
@@ -688,5 +689,50 @@
     "serviceText": "Les commandes arriveront ici à la prochaine étape.",
     "sessionEnds": "Session jusqu'à {time}",
     "noStaff": "Aucun employé actif. Le patron doit d'abord ajouter l'équipe."
+  },
+  "menuPage": {
+    "nav": "Menu",
+    "empty": "Votre menu est vide.",
+    "useDemo": "Utiliser le menu de démonstration",
+    "demoHelp": "Un menu d'exemple complet (cafés, thés, jus, crêpes, salé) que vous pourrez modifier.",
+    "demoDone": "Menu de démonstration ajouté : {categories} catégories, {products} produits.",
+    "categoryName": "Nom de la catégorie",
+    "newCategory": "Nouvelle catégorie",
+    "hidden": "Masquée",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "rename": "Renommer",
+    "deleteCategoryConfirm": "Supprimer la catégorie « {name} » et ses {count} produits ?",
+    "deleteProductConfirm": "Supprimer « {name} » ?",
+    "noProducts": "Aucun produit dans cette catégorie.",
+    "editProduct": "Modifier le produit",
+    "newProduct": "Nouveau produit",
+    "translations": "Traductions (facultatif)",
+    "translationsHelp": "Laissez vide pour afficher le français.",
+    "frLabel": "Français",
+    "arLabel": "Arabe",
+    "enLabel": "Anglais",
+    "priceDt": "Prix (DT)",
+    "prepMinutes": "Préparation (minutes)",
+    "stations": {
+      "kitchen": "Cuisine",
+      "bar": "Bar"
+    },
+    "options": "Options",
+    "optionsHelp": "Ex. : Taille (1 choix obligatoire), Suppléments (jusqu'à 2).",
+    "addGroup": "Ajouter un groupe d'options",
+    "groupName": "Nom du groupe",
+    "minSelect": "Choix minimum",
+    "maxSelect": "Choix maximum",
+    "addOption": "Ajouter une option",
+    "optionName": "Option",
+    "priceDelta": "Prix en plus (DT)",
+    "removeGroup": "Retirer le groupe",
+    "removeOption": "Retirer l'option",
+    "saved": "Enregistré.",
+    "soldOut": "Épuisé",
+    "visibleToClients": "Visible par les clients"
   }
 }
