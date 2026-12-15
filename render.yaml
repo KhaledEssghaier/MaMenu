@@ -29,7 +29,7 @@ services:
     envVars:
       - fromGroup: mamenu-internal
       - key: WEB_ORIGINS
-        value: https://mamenutn.vercel.app,https://mamenutn.netlify.app
+        value: https://mamenutn.vercel.app
       # Adresses des services : à coller depuis Render après leur création (https://….onrender.com)
       - key: AUTH_SERVICE_URL
         sync: false
