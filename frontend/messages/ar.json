@@ -626,7 +626,8 @@
     "service_unavailable": "الخادم يستيقظ. أعد المحاولة بعد ثوانٍ.",
     "dependency_unavailable": "الخادم يستيقظ. أعد المحاولة بعد ثوانٍ.",
     "invalid_link": "هذا الرابط لم يعد صالحًا. اطلب رابطًا جديدًا.",
-    "same_password": "اختر كلمة سر مختلفة عن القديمة."
+    "same_password": "اختر كلمة سر مختلفة عن القديمة.",
+    "menu_not_empty": "القائمة تحتوي على أصناف بالفعل."
   },
   "proHome": {
     "title": "مقاهيّ",
@@ -688,5 +689,50 @@
     "serviceText": "ستصل الطلبات هنا في المرحلة القادمة.",
     "sessionEnds": "الجلسة حتى {time}",
     "noStaff": "لا يوجد موظف نشط. على صاحب المحل إضافة الفريق أولًا."
+  },
+  "menuPage": {
+    "nav": "القائمة",
+    "empty": "قائمتك فارغة.",
+    "useDemo": "استعمال قائمة تجريبية",
+    "demoHelp": "قائمة نموذجية كاملة (قهوة، شاي، عصائر، كريب، مالح) يمكنك تعديلها.",
+    "demoDone": "أُضيفت القائمة التجريبية: {categories} أصناف، {products} منتجات.",
+    "categoryName": "اسم الصنف",
+    "newCategory": "صنف جديد",
+    "hidden": "مخفي",
+    "show": "إظهار",
+    "hide": "إخفاء",
+    "moveUp": "إلى الأعلى",
+    "moveDown": "إلى الأسفل",
+    "rename": "إعادة التسمية",
+    "deleteCategoryConfirm": "حذف الصنف « {name} » ومنتجاته ({count})؟",
+    "deleteProductConfirm": "حذف « {name} »؟",
+    "noProducts": "لا توجد منتجات في هذا الصنف.",
+    "editProduct": "تعديل المنتج",
+    "newProduct": "منتج جديد",
+    "translations": "الترجمات (اختياري)",
+    "translationsHelp": "اتركها فارغة لعرض الفرنسية.",
+    "frLabel": "الفرنسية",
+    "arLabel": "العربية",
+    "enLabel": "الإنجليزية",
+    "priceDt": "السعر (د.ت)",
+    "prepMinutes": "التحضير (دقائق)",
+    "stations": {
+      "kitchen": "المطبخ",
+      "bar": "البار"
+    },
+    "options": "الخيارات",
+    "optionsHelp": "مثال: الحجم (اختيار واحد إجباري)، إضافات (حتى 2).",
+    "addGroup": "إضافة مجموعة خيارات",
+    "groupName": "اسم المجموعة",
+    "minSelect": "أقل عدد",
+    "maxSelect": "أقصى عدد",
+    "addOption": "إضافة خيار",
+    "optionName": "الخيار",
+    "priceDelta": "سعر إضافي (د.ت)",
+    "removeGroup": "حذف المجموعة",
+    "removeOption": "حذف الخيار",
+    "saved": "تم الحفظ.",
+    "soldOut": "نفد",
+    "visibleToClients": "ظاهر للحرفاء"
   }
 }

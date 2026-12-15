@@ -626,7 +626,8 @@
     "service_unavailable": "The server is waking up. Try again in a few seconds.",
     "dependency_unavailable": "The server is waking up. Try again in a few seconds.",
     "invalid_link": "This link is no longer valid. Request a new one.",
-    "same_password": "Choose a password different from the old one."
+    "same_password": "Choose a password different from the old one.",
+    "menu_not_empty": "The menu already has categories."
   },
   "proHome": {
     "title": "My cafés",
@@ -688,5 +689,50 @@
     "serviceText": "Orders will arrive here in the next step.",
     "sessionEnds": "Session until {time}",
     "noStaff": "No active staff. The owner must add the team first."
+  },
+  "menuPage": {
+    "nav": "Menu",
+    "empty": "Your menu is empty.",
+    "useDemo": "Use the demo menu",
+    "demoHelp": "A complete sample menu (coffee, tea, juices, crêpes, savoury) that you can edit.",
+    "demoDone": "Demo menu added: {categories} categories, {products} products.",
+    "categoryName": "Category name",
+    "newCategory": "New category",
+    "hidden": "Hidden",
+    "show": "Show",
+    "hide": "Hide",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "rename": "Rename",
+    "deleteCategoryConfirm": "Delete the category “{name}” and its {count} products?",
+    "deleteProductConfirm": "Delete “{name}”?",
+    "noProducts": "No products in this category.",
+    "editProduct": "Edit product",
+    "newProduct": "New product",
+    "translations": "Translations (optional)",
+    "translationsHelp": "Leave empty to show the French text.",
+    "frLabel": "French",
+    "arLabel": "Arabic",
+    "enLabel": "English",
+    "priceDt": "Price (TND)",
+    "prepMinutes": "Preparation (minutes)",
+    "stations": {
+      "kitchen": "Kitchen",
+      "bar": "Bar"
+    },
+    "options": "Options",
+    "optionsHelp": "E.g. Size (1 required choice), Extras (up to 2).",
+    "addGroup": "Add an option group",
+    "groupName": "Group name",
+    "minSelect": "Minimum choices",
+    "maxSelect": "Maximum choices",
+    "addOption": "Add an option",
+    "optionName": "Option",
+    "priceDelta": "Extra price (TND)",
+    "removeGroup": "Remove the group",
+    "removeOption": "Remove the option",
+    "saved": "Saved.",
+    "soldOut": "Sold out",
+    "visibleToClients": "Visible to customers"
   }
 }
