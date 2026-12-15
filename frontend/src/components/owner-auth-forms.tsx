@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
@@ -217,6 +218,162 @@ export function PasswordResetForm() {
       <Link href="/connexion" className="text-sm text-accent underline-offset-2 hover:underline">
         {t("backToLogin")}
       </Link>
+    </form>
+  );
+}
+
+/** Lit un paramètre de l'adresse (lien reçu par e-mail), côté navigateur. */
+function useLinkParam(name: string): string | null | undefined {
+  const params = useSearchParams();
+  return params.get(name);
+}
+
+/**
+ * Page ouverte depuis l'e-mail de confirmation. La confirmation n'a lieu
+ * qu'au clic : les antivirus de messagerie qui « ouvrent » les liens ne
+ * consomment donc pas le lien à la place du patron.
+ */
+export function ConfirmEmail() {
+  const t = useTranslations("auth");
+  const tokenHash = useLinkParam("token_hash");
+  const type = useLinkParam("type") === "signup" ? "signup" : "email";
+  const [done, setDone] = useState(false);
+  const { busy, error, run } = useSubmit();
+
+  if (!tokenHash) {
+    return (
+      <p role="alert" className="alert-error">
+        {t("missingLink")}
+      </p>
+    );
+  }
+  if (done) {
+    return (
+      <div className="flex flex-col gap-4">
+        <p role="status" className="alert-ok">
+          {t("confirmed")}
+        </p>
+        <Link href="/connexion" className="btn-primary w-full">
+          {t("login")}
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      {error && (
+        <p role="alert" className="alert-error">
+          {error}
+        </p>
+      )}
+      <button
+        type="button"
+        className="btn-primary w-full"
+        disabled={busy}
+        onClick={() =>
+          void run(async () => {
+            await api("/auth/owner/confirm", { method: "POST", body: { tokenHash, type } });
+            setDone(true);
+          })
+        }
+      >
+        {t("confirmButton")}
+      </button>
+      {error && (
+        <Link href="/connexion" className="text-sm text-accent underline-offset-2 hover:underline">
+          {t("backToLogin")}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+/** Page ouverte depuis l'e-mail « mot de passe oublié ». */
+export function NewPasswordForm() {
+  const t = useTranslations("auth");
+  const tokenHash = useLinkParam("token_hash");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [mismatch, setMismatch] = useState(false);
+  const [done, setDone] = useState(false);
+  const { busy, error, run } = useSubmit();
+
+  if (!tokenHash) {
+    return (
+      <p role="alert" className="alert-error">
+        {t("missingLink")}
+      </p>
+    );
+  }
+  if (done) {
+    return (
+      <div className="flex flex-col gap-4">
+        <p role="status" className="alert-ok">
+          {t("passwordUpdated")}
+        </p>
+        <Link href="/connexion" className="btn-primary w-full">
+          {t("login")}
+        </Link>
+      </div>
+    );
+  }
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (password !== confirm) {
+      setMismatch(true);
+      return;
+    }
+    setMismatch(false);
+    void run(async () => {
+      await api("/auth/owner/password-update", { method: "POST", body: { tokenHash, password } });
+      setDone(true);
+    });
+  };
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <div>
+        <label htmlFor="new-password" className="label">
+          {t("newPassword")}
+        </label>
+        <input
+          id="new-password"
+          type="password"
+          dir="ltr"
+          autoComplete="new-password"
+          required
+          minLength={8}
+          className="field"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </div>
+      <div>
+        <label htmlFor="confirm-password" className="label">
+          {t("confirmPassword")}
+        </label>
+        <input
+          id="confirm-password"
+          type="password"
+          dir="ltr"
+          autoComplete="new-password"
+          required
+          minLength={8}
+          className="field"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          aria-invalid={mismatch}
+        />
+      </div>
+      {(mismatch || error) && (
+        <p role="alert" className="alert-error">
+          {mismatch ? t("passwordsDiffer") : error}
+        </p>
+      )}
+      <button type="submit" className="btn-primary w-full" disabled={busy}>
+        {t("savePassword")}
+      </button>
     </form>
   );
 }

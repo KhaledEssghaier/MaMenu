@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Bienvenue sur MaMenu&nbsp;!</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Inter:wght@400;600&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0;padding:0;background:#ECEEF2;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Plus qu'un clic pour activer votre compte MaMenu.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ECEEF2;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
+        <!-- En-tête -->
+        <tr>
+          <td style="background:#14161B;border-radius:20px 20px 0 0;padding:22px 28px;">
+            <span style="font-family:'Bricolage Grotesque',Inter,Arial,sans-serif;font-size:24px;font-weight:700;color:#FFFFFF;letter-spacing:-0.5px;">Ma<span style="color:#F97316;">Menu</span></span>
+            <span style="font-family:Inter,Arial,sans-serif;font-size:13px;color:#9CA3AF;padding-left:10px;">Espace Pro</span>
+          </td>
+        </tr>
+        <!-- Carte -->
+        <tr>
+          <td style="background:#FFFFFF;border-radius:0 0 20px 20px;padding:32px 28px;box-shadow:0 14px 32px -14px rgba(17,24,39,.28);">
+            <h1 style="margin:0 0 12px;font-family:'Bricolage Grotesque',Inter,Arial,sans-serif;font-size:24px;line-height:1.25;color:#1C1917;">Bienvenue sur MaMenu&nbsp;!</h1>
+            <p style="margin:0 0 24px;font-family:Inter,Arial,sans-serif;font-size:16px;line-height:1.6;color:#44403C;">Confirmez votre adresse e-mail pour activer votre compte et démarrer votre essai gratuit de 14&nbsp;jours.</p>
+            <table role="presentation" cellpadding="0" cellspacing="0">
+              <tr>
+                <td style="background:#C2410C;border-radius:14px;border-bottom:3px solid #8A2E08;">
+                  <a href="{{ .SiteURL }}/fr/confirmer?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;padding:14px 28px;font-family:Inter,Arial,sans-serif;font-size:16px;font-weight:600;color:#FFFFFF;text-decoration:none;">Confirmer mon adresse</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:24px 0 0;font-family:Inter,Arial,sans-serif;font-size:13px;line-height:1.6;color:#57534E;">Ce lien est valable 1&nbsp;heure.<br>Le bouton ne marche pas&nbsp;? Copiez cette adresse dans votre navigateur&nbsp;:<br><a href="{{ .SiteURL }}/fr/confirmer?token_hash={{ .TokenHash }}&type=email" style="color:#C2410C;word-break:break-all;">{{ .SiteURL }}/fr/confirmer?token_hash={{ .TokenHash }}&type=email</a></p>
+
+            <!-- Arabe -->
+            <div dir="rtl" style="margin-top:28px;padding-top:24px;border-top:1px solid #E7E5E4;text-align:right;">
+              <p style="margin:0 0 8px;font-family:'Noto Sans Arabic',Tahoma,Arial,sans-serif;font-size:18px;font-weight:600;color:#1C1917;">مرحبًا بك في MaMenu!</p>
+              <p style="margin:0 0 12px;font-family:'Noto Sans Arabic',Tahoma,Arial,sans-serif;font-size:15px;line-height:1.8;color:#44403C;">أكّد بريدك الإلكتروني لتفعيل حسابك وبدء التجربة المجانية لمدة 14 يومًا.</p>
+              <a href="{{ .SiteURL }}/fr/confirmer?token_hash={{ .TokenHash }}&type=email" style="font-family:'Noto Sans Arabic',Tahoma,Arial,sans-serif;font-size:15px;font-weight:600;color:#C2410C;">تأكيد عنواني</a>
+              <p style="margin:8px 0 0;font-family:'Noto Sans Arabic',Tahoma,Arial,sans-serif;font-size:13px;color:#57534E;">هذا الرابط صالح لمدة ساعة واحدة.</p>
+            </div>
+          </td>
+        </tr>
+        <!-- Pied -->
+        <tr>
+          <td style="padding:20px 28px;font-family:Inter,Arial,sans-serif;font-size:12px;line-height:1.6;color:#78716C;text-align:center;">
+            Vous n'avez pas créé de compte MaMenu&nbsp;? Ignorez simplement cet e-mail.<br><span dir="rtl" style="font-family:'Noto Sans Arabic',Tahoma,Arial,sans-serif;">لم تنشئ حسابًا في MaMenu؟ تجاهل هذا البريد ببساطة.</span><br><br>
+            MaMenu · Menu QR et commande à table · Tunisie
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

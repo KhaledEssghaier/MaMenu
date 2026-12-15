@@ -589,7 +589,19 @@
     "signupSent": "Presque fini ! Ouvrez l'e-mail envoyé à {email} pour confirmer votre compte, puis connectez-vous.",
     "logout": "Se déconnecter",
     "staffAccess": "Vous êtes employé ? Utilisez la tablette du comptoir.",
-    "backToLogin": "Retour à la connexion"
+    "backToLogin": "Retour à la connexion",
+    "confirmTitle": "Confirmer votre adresse",
+    "confirmText": "Un clic pour activer votre compte MaMenu.",
+    "confirmButton": "Confirmer mon adresse",
+    "confirmed": "Adresse confirmée ! Vous pouvez maintenant vous connecter.",
+    "newPasswordTitle": "Nouveau mot de passe",
+    "newPasswordSubtitle": "Choisissez un mot de passe d'au moins 8 caractères.",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmez le mot de passe",
+    "passwordsDiffer": "Les deux mots de passe ne sont pas identiques.",
+    "savePassword": "Enregistrer le mot de passe",
+    "passwordUpdated": "Mot de passe modifié. Connectez-vous avec le nouveau.",
+    "missingLink": "Lien incomplet. Ouvrez de nouveau le lien reçu par e-mail."
   },
   "apiErrors": {
     "network": "Pas de connexion internet. Vérifiez le réseau et réessayez.",
@@ -612,7 +624,9 @@
     "auth_provider_unavailable": "Le service de comptes ne répond pas. Réessayez dans un instant.",
     "database_unavailable": "Le service n'est pas encore prêt. Réessayez dans un instant.",
     "service_unavailable": "Le serveur se réveille. Réessayez dans quelques secondes.",
-    "dependency_unavailable": "Le serveur se réveille. Réessayez dans quelques secondes."
+    "dependency_unavailable": "Le serveur se réveille. Réessayez dans quelques secondes.",
+    "invalid_link": "Ce lien n'est plus valable. Demandez-en un nouveau.",
+    "same_password": "Choisissez un mot de passe différent de l'ancien."
   },
   "proHome": {
     "title": "Mes cafés",

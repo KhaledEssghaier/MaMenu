@@ -589,7 +589,19 @@
     "signupSent": "Almost done! Open the email sent to {email} to confirm your account, then sign in.",
     "logout": "Sign out",
     "staffAccess": "Staff member? Use the counter tablet.",
-    "backToLogin": "Back to sign-in"
+    "backToLogin": "Back to sign-in",
+    "confirmTitle": "Confirm your address",
+    "confirmText": "One click to activate your MaMenu account.",
+    "confirmButton": "Confirm my address",
+    "confirmed": "Address confirmed! You can now sign in.",
+    "newPasswordTitle": "New password",
+    "newPasswordSubtitle": "Choose a password of at least 8 characters.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm the password",
+    "passwordsDiffer": "The two passwords do not match.",
+    "savePassword": "Save the password",
+    "passwordUpdated": "Password changed. Sign in with the new one.",
+    "missingLink": "Incomplete link. Open the link from the email again."
   },
   "apiErrors": {
     "network": "No internet connection. Check the network and try again.",
@@ -612,7 +624,9 @@
     "auth_provider_unavailable": "The account service is not responding. Try again in a moment.",
     "database_unavailable": "The service is not ready yet. Try again in a moment.",
     "service_unavailable": "The server is waking up. Try again in a few seconds.",
-    "dependency_unavailable": "The server is waking up. Try again in a few seconds."
+    "dependency_unavailable": "The server is waking up. Try again in a few seconds.",
+    "invalid_link": "This link is no longer valid. Request a new one.",
+    "same_password": "Choose a password different from the old one."
   },
   "proHome": {
     "title": "My cafés",

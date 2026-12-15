@@ -65,7 +65,7 @@ Principales routes (derrière `/api/auth`) : `POST /owner/signup`, `POST /owner/
 Prérequis : Node.js 22.
 
 ```bash
-npm install                                    # installe tout et construit backend/shared
+npm install                                    # installe tout (backend/shared est construit au lancement)
 cp backend/.env.example backend/.env           # réglages du backend
 cp frontend/.env.example frontend/.env.local   # adresse de la gateway
 npm run dev                                    # lance le frontend et les 8 parties du backend
@@ -93,7 +93,7 @@ La gateway le prend en compte automatiquement.
 
 | Partie | Hébergeur | Réglage |
 | --- | --- | --- |
-| Frontend | Netlify | `frontend/netlify.toml` (Package directory : `frontend`) |
+| Frontend | Vercel (`mamenutn.vercel.app`) | Projet `mamenutn` : Root Directory = `frontend`, installation `npm install --ignore-scripts`, variable `NEXT_PUBLIC_API_URL` |
 | Gateway et services | Render | `render.yaml` (8 services, secret interne généré par Render) |
 | Base et photos | Supabase | `database/` |
 

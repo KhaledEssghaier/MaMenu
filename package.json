@@ -10,7 +10,6 @@
     "frontend"
   ],
   "scripts": {
-    "postinstall": "npm run build -w @mamenu/backend-shared",
     "dev": "concurrently -k -n front,back -c magenta,cyan \"npm:dev:frontend\" \"npm:dev:backend\"",
     "dev:frontend": "npm run dev -w @mamenu/frontend",
     "dev:backend": "concurrently -k -n gateway,auth,etab,menu,order,notif,review,billing \"npm run dev -w @mamenu/gateway\" \"npm run dev -w @mamenu/auth-service\" \"npm run dev -w @mamenu/establishment-service\" \"npm run dev -w @mamenu/menu-service\" \"npm run dev -w @mamenu/order-service\" \"npm run dev -w @mamenu/notification-service\" \"npm run dev -w @mamenu/review-service\" \"npm run dev -w @mamenu/billing-service\"",
@@ -18,7 +17,10 @@
     "build:backend": "npm run build -w @mamenu/backend-shared && npm run build -w @mamenu/gateway -w @mamenu/auth-service -w @mamenu/establishment-service -w @mamenu/menu-service -w @mamenu/order-service -w @mamenu/notification-service -w @mamenu/review-service -w @mamenu/billing-service",
     "build:frontend": "npm run build -w @mamenu/frontend",
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "predev:backend": "npm run build -w @mamenu/backend-shared",
+    "pretest": "npm run build -w @mamenu/backend-shared",
+    "pretypecheck": "npm run build -w @mamenu/backend-shared"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
