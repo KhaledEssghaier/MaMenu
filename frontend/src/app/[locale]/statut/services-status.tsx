@@ -32,8 +32,28 @@ export function ServicesStatus() {
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    // Premier chargement : l'état « chargement » est déjà vrai au départ
+    let cancelled = false;
+    fetchServicesHealth(AbortSignal.timeout(5000))
+      .then((h) => {
+        if (!cancelled) {
+          setHealth(h);
+          setFailed(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setCheckedAt(new Date());
+          setLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <section className="flex flex-col gap-4" aria-live="polite">
