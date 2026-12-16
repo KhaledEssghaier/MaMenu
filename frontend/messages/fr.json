@@ -627,7 +627,12 @@
     "dependency_unavailable": "Le serveur se réveille. Réessayez dans quelques secondes.",
     "invalid_link": "Ce lien n'est plus valable. Demandez-en un nouveau.",
     "same_password": "Choisissez un mot de passe différent de l'ancien.",
-    "menu_not_empty": "Le menu contient déjà des catégories."
+    "menu_not_empty": "Le menu contient déjà des catégories.",
+    "photo_unreadable": "Cette image ne peut pas être lue. Essayez une photo JPEG, PNG ou HEIC.",
+    "photo_too_large": "Photo trop lourde même après compression. Essayez-en une autre.",
+    "invalid_photo": "Le fichier envoyé n'est pas une photo valide.",
+    "photos_unavailable": "L'envoi de photos n'est pas encore activé sur le serveur.",
+    "payload_too_large": "Fichier trop volumineux."
   },
   "proHome": {
     "title": "Mes cafés",
@@ -733,6 +738,14 @@
     "removeOption": "Retirer l'option",
     "saved": "Enregistré.",
     "soldOut": "Épuisé",
-    "visibleToClients": "Visible par les clients"
+    "visibleToClients": "Visible par les clients",
+    "photo": "Photo du produit",
+    "noPhoto": "Pas de photo",
+    "choosePhoto": "Ajouter une photo",
+    "changePhoto": "Changer la photo",
+    "removePhoto": "Retirer la photo",
+    "photoHelp": "Une photo carrée ou en largeur rend mieux. Elle est réduite avant l'envoi.",
+    "photoWorking": "Préparation de la photo…",
+    "photoReady": "Photo prête ({kb} Ko) : elle sera envoyée à l'enregistrement."
   }
 }

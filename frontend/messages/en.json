@@ -627,7 +627,12 @@
     "dependency_unavailable": "The server is waking up. Try again in a few seconds.",
     "invalid_link": "This link is no longer valid. Request a new one.",
     "same_password": "Choose a password different from the old one.",
-    "menu_not_empty": "The menu already has categories."
+    "menu_not_empty": "The menu already has categories.",
+    "photo_unreadable": "This image can't be read. Try a JPEG, PNG or HEIC photo.",
+    "photo_too_large": "The photo is still too heavy after compression. Try another one.",
+    "invalid_photo": "The uploaded file is not a valid photo.",
+    "photos_unavailable": "Photo uploads are not enabled on the server yet.",
+    "payload_too_large": "File too large."
   },
   "proHome": {
     "title": "My cafés",
@@ -733,6 +738,14 @@
     "removeOption": "Remove the option",
     "saved": "Saved.",
     "soldOut": "Sold out",
-    "visibleToClients": "Visible to customers"
+    "visibleToClients": "Visible to customers",
+    "photo": "Product photo",
+    "noPhoto": "No photo",
+    "choosePhoto": "Add a photo",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove photo",
+    "photoHelp": "Square or landscape photos look best. It is resized before upload.",
+    "photoWorking": "Preparing the photo…",
+    "photoReady": "Photo ready ({kb} KB): it will be uploaded when you save."
   }
 }

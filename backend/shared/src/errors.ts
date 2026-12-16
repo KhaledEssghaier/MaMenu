@@ -35,6 +35,11 @@ export function errorHandler(logger: Logger): ErrorRequestHandler {
       res.status(400).json({ error: { code: "invalid_json", message: "Corps JSON invalide", requestId } });
       return;
     }
+    // Corps trop gros (limite d'express.json / express.raw)
+    if (err?.type === "entity.too.large") {
+      res.status(413).json({ error: { code: "payload_too_large", message: "Envoi trop volumineux", requestId } });
+      return;
+    }
     logger.error({ err, requestId }, "Erreur imprévue");
     res.status(500).json({ error: { code: "internal_error", message: "Erreur interne", requestId } });
   };

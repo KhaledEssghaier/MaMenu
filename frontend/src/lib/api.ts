@@ -34,6 +34,7 @@ export class ApiError extends Error {
 
 export interface ApiOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  /** Objet envoyé en JSON, ou fichier (Blob) envoyé tel quel */
   body?: unknown;
   /** Jeton de connexion (patron ou employé) */
   token?: string | null;
@@ -44,7 +45,8 @@ export interface ApiOptions {
 
 export async function api<T = unknown>(path: string, options: ApiOptions = {}): Promise<T> {
   const headers: Record<string, string> = {};
-  if (options.body !== undefined) headers["content-type"] = "application/json";
+  const isFile = typeof Blob !== "undefined" && options.body instanceof Blob;
+  if (options.body !== undefined) headers["content-type"] = isFile ? (options.body as Blob).type : "application/json";
   if (options.token) headers.authorization = `Bearer ${options.token}`;
   if (options.deviceToken) headers["x-device-token"] = options.deviceToken;
 
@@ -53,7 +55,7 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
     res = await fetch(`${API_URL}/api${path}`, {
       method: options.method ?? "GET",
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.body === undefined ? undefined : isFile ? (options.body as Blob) : JSON.stringify(options.body),
       signal: options.signal ?? AbortSignal.timeout(65_000), // les services gratuits peuvent se réveiller lentement
       cache: "no-store",
     });

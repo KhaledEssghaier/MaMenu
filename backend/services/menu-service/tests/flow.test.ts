@@ -19,7 +19,22 @@ import express from "express";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createRouter as createEstablishmentRouter } from "../../establishment-service/src/routes/index.js";
+import type { PhotoStore } from "../src/photos.js";
 import { createMenuRouter } from "../src/routes/index.js";
+
+/** Stockage de photos en mémoire, à la place de Supabase Storage */
+const stored = new Map<string, string>();
+const fakePhotos: PhotoStore = {
+  async put(path, _bytes, type) {
+    const url = `https://stockage.test/${path}`;
+    stored.set(url, type);
+    return url;
+  },
+  async removeByUrl(url) {
+    stored.delete(url);
+  },
+};
+const WEBP = Buffer.concat([Buffer.from("RIFF\x10\x00\x00\x00WEBPVP8 ", "latin1"), Buffer.alloc(20)]);
 
 const MENU_URL = process.env.TEST_DB_MENU_URL;
 const EST_URL = process.env.TEST_DB_ESTABLISHMENT_URL;
@@ -76,6 +91,7 @@ describe.skipIf(!MENU_URL || !EST_URL || !ADMIN_URL)("éditeur de menu (base ré
       createMenuRouter({
         db: menuDb,
         checkOwnership: createOwnershipChecker(createServiceClient({ baseUrl: estBase, internalToken: TOKEN })),
+        photos: fakePhotos,
       }),
     );
     menu.use(errorHandler(logger));
@@ -190,6 +206,32 @@ describe.skipIf(!MENU_URL || !EST_URL || !ADMIN_URL)("éditeur de menu (base ré
       [prodId],
     );
     expect(rows[0]).toEqual({ available: false, price: "12.500" });
+  });
+
+  it("10. photo : envoi, remplacement (l'ancienne est supprimée), refus d'un faux fichier ou d'un autre patron", async () => {
+    const send = (as: Record<string, string>, body: Buffer) =>
+      request(menu).put(`/products/${prodId}/photo`).set(as).set("content-type", "image/webp").send(body);
+    const first = await send(asA, WEBP).expect(200);
+    expect(first.body.photoUrl).toMatch(new RegExp(`^https://stockage.test/${cafeA}/${prodId}-.+\\.webp$`));
+    await new Promise((r) => setTimeout(r, 5));
+    const second = await send(asA, Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])).expect(200);
+    expect(second.body.photoUrl).toMatch(/\.jpg$/);
+    expect([...stored.keys()]).toEqual([second.body.photoUrl]);
+    // Un PNG, un texte ou un autre patron : refusés
+    expect((await send(asA, Buffer.from("<svg onload=alert(1)>")).expect(400)).body.error.code).toBe("invalid_photo");
+    await send(asB, WEBP).expect(404);
+    // Trop gros (plus de 1 Mo)
+    await send(asA, Buffer.concat([WEBP, Buffer.alloc(1024 * 1024)])).expect(413);
+    const menuA = await request(menu).get(`/pro?establishmentId=${cafeA}`).set(asA).expect(200);
+    const product = menuA.body.categories.flatMap((c: { products: { id: string }[] }) => c.products).find(
+      (p: { id: string }) => p.id === prodId,
+    );
+    expect(product.photoUrl).toBe(second.body.photoUrl);
+    // Retirer la photo
+    await request(menu).delete(`/products/${prodId}/photo`).set(asA).expect(204);
+    expect(stored.size).toBe(0);
+    const { rows } = await adminDb.query("select photo_url from public.products where id = $1", [prodId]);
+    expect(rows[0].photo_url).toBeNull();
   });
 
   it("9. change l'ordre des catégories, masque une catégorie, supprime avec ses produits", async () => {
