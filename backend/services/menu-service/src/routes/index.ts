@@ -14,7 +14,7 @@ import {
 import express, { Router, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
 import { DEMO_MENU } from "../demo-menu.js";
-import { createSupabasePhotoStore, detectPhotoType, PHOTO_MAX_BYTES, type PhotoStore } from "../photos.js";
+import { createSupabasePhotoStore, detectPhotoType, isValidStorageUrl, PHOTO_MAX_BYTES, type PhotoStore } from "../photos.js";
 
 /** Nom traduit : le français est obligatoire, l'arabe et l'anglais facultatifs. */
 const localized = (max: number) =>
@@ -78,15 +78,20 @@ export interface MenuDependencies {
   photos?: PhotoStore | null;
 }
 
-export function createRouter({ db, internalToken, env }: ServiceContext): Router {
+export function createRouter({ db, internalToken, env, logger }: ServiceContext): Router {
   const establishments = createServiceClient({
     baseUrl: env.ESTABLISHMENT_SERVICE_URL ?? "http://localhost:4002",
     internalToken,
   });
-  const photos =
-    env.SUPABASE_URL && env.SUPABASE_SECRET_KEY
-      ? createSupabasePhotoStore({ supabaseUrl: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY })
-      : null;
+  let photos: PhotoStore | null = null;
+  const storageUrl = env.SUPABASE_URL?.trim();
+  if (storageUrl && !isValidStorageUrl(storageUrl)) {
+    logger.error("SUPABASE_URL invalide : attendu https://<ref>.supabase.co (pas l'adresse postgresql://). Photos désactivées.");
+  } else if (storageUrl && env.SUPABASE_SECRET_KEY?.trim()) {
+    photos = createSupabasePhotoStore({ supabaseUrl: storageUrl, secretKey: env.SUPABASE_SECRET_KEY });
+  } else {
+    logger.warn("SUPABASE_URL ou SUPABASE_SECRET_KEY absente : envoi de photos désactivé.");
+  }
   return createMenuRouter({ db, checkOwnership: createOwnershipChecker(establishments), photos });
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSupabasePhotoStore, detectPhotoType } from "../src/photos.js";
+import { createSupabasePhotoStore, detectPhotoType, isValidStorageUrl } from "../src/photos.js";
 
 describe("photos", () => {
   it("reconnaît WebP et JPEG par leurs octets, refuse le reste", () => {
@@ -34,5 +34,42 @@ describe("photos", () => {
     const fakeFetch = (async () => new Response("Bucket not found", { status: 404 })) as unknown as typeof fetch;
     const store = createSupabasePhotoStore({ supabaseUrl: "https://x.supabase.co", secretKey: "k", fetch: fakeFetch });
     await expect(store.put("a.webp", Buffer.from("x"), "image/webp")).rejects.toThrow(/404/);
+  });
+
+  it("refuse une SUPABASE_URL qui n'est pas https ou qui contient des identifiants", () => {
+    expect(isValidStorageUrl("https://abcd.supabase.co")).toBe(true);
+    expect(isValidStorageUrl("postgresql://svc_menu.x:secret@pooler.supabase.com:6543/postgres")).toBe(false);
+    expect(isValidStorageUrl("https://user:pw@abcd.supabase.co")).toBe(false);
+    expect(isValidStorageUrl("http://abcd.supabase.co")).toBe(false);
+    expect(isValidStorageUrl("pas une adresse")).toBe(false);
+  });
+
+  it("n'affiche jamais l'adresse (et ses secrets) quand l'appel échoue", async () => {
+    const fakeFetch = (async (url: string) => {
+      throw new TypeError(`Request cannot be constructed from a URL that includes credentials: ${url}`);
+    }) as unknown as typeof fetch;
+    const store = createSupabasePhotoStore({ supabaseUrl: "https://u:secret@x.co", secretKey: "k", fetch: fakeFetch });
+    const err = await store.put("a.webp", Buffer.from("x"), "image/webp").catch((e: Error) => e);
+    expect(String(err)).toContain("injoignable");
+    expect(String(err)).not.toContain("secret");
+  });
+
+  it("répare une clé coupée sur deux lignes et ne la montre jamais dans une erreur", async () => {
+    const seen: Record<string, string>[] = [];
+    const realFetch = (async (_url: string, init: RequestInit) => {
+      new Headers(init.headers); // lève une erreur si une valeur contient un retour à la ligne
+      seen.push(init.headers as Record<string, string>);
+      return new Response("{}", { status: 200 });
+    }) as unknown as typeof fetch;
+    const store = createSupabasePhotoStore({ supabaseUrl: " https://x.supabase.co \n", secretKey: "sb_secret_ab\ncd ", fetch: realFetch });
+    await store.put("a.webp", Buffer.from("x"), "image/webp");
+    expect(seen[0].apikey).toBe("sb_secret_abcd");
+
+    const failing = (async () => {
+      throw new TypeError('Headers.append: "sb_secret_zz\nyy" is an invalid header value.');
+    }) as unknown as typeof fetch;
+    const broken = createSupabasePhotoStore({ supabaseUrl: "https://x.supabase.co", secretKey: "k", fetch: failing });
+    const err = await broken.put("a.webp", Buffer.from("x"), "image/webp").catch((e: Error) => e);
+    expect(String(err)).not.toContain("sb_secret");
   });
 });
