@@ -29,6 +29,21 @@ export function detectPhotoType(bytes: Buffer): PhotoType | null {
   return null;
 }
 
+/**
+ * Vérifie SUPABASE_URL : une adresse https sans identifiants, comme
+ * https://abcd.supabase.co (et pas l'adresse postgresql:// de la base).
+ */
+export function isValidStorageUrl(value: string | undefined): value is string {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    return (url.protocol === "https:" || url.hostname === "127.0.0.1" || url.hostname === "localhost") &&
+      url.protocol.startsWith("http") && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 export function createSupabasePhotoStore(options: {
   supabaseUrl: string;
   secretKey: string;
@@ -42,9 +57,19 @@ export function createSupabasePhotoStore(options: {
   // Les nouvelles clés (sb_secret_…) et l'ancienne clé service_role passent toutes deux ainsi.
   const headers = { apikey: options.secretKey, authorization: `Bearer ${options.secretKey}` };
 
+  /** Appel au stockage ; l'erreur ne recopie jamais l'adresse (elle pourrait contenir un secret). */
+  const send = async (url: string, init: RequestInit): Promise<Response> => {
+    try {
+      return await doFetch(url, init);
+    } catch (err) {
+      const reason = err instanceof Error ? err.name : "Error";
+      throw new Error(`Stockage des photos injoignable (${reason})`);
+    }
+  };
+
   return {
     async put(path, bytes, type) {
-      const res = await doFetch(`${base}/storage/v1/object/${bucket}/${path}`, {
+      const res = await send(`${base}/storage/v1/object/${bucket}/${path}`, {
         method: "POST",
         headers: { ...headers, "content-type": type, "cache-control": "31536000", "x-upsert": "true" },
         body: new Uint8Array(bytes),
@@ -58,7 +83,7 @@ export function createSupabasePhotoStore(options: {
     async removeByUrl(url) {
       if (!url.startsWith(publicPrefix)) return;
       const path = url.slice(publicPrefix.length);
-      const res = await doFetch(`${base}/storage/v1/object/${bucket}`, {
+      const res = await send(`${base}/storage/v1/object/${bucket}`, {
         method: "DELETE",
         headers: { ...headers, "content-type": "application/json" },
         body: JSON.stringify({ prefixes: [path] }),
