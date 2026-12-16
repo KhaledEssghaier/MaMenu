@@ -50,12 +50,14 @@ export function createSupabasePhotoStore(options: {
   bucket?: string;
   fetch?: typeof fetch;
 }): PhotoStore {
-  const base = options.supabaseUrl.replace(/\/+$/, "");
+  const base = options.supabaseUrl.trim().replace(/\/+$/, "");
   const bucket = options.bucket ?? PHOTO_BUCKET;
   const doFetch = options.fetch ?? fetch;
   const publicPrefix = `${base}/storage/v1/object/public/${bucket}/`;
   // Les nouvelles clés (sb_secret_…) et l'ancienne clé service_role passent toutes deux ainsi.
-  const headers = { apikey: options.secretKey, authorization: `Bearer ${options.secretKey}` };
+  // Un copier-coller peut couper la clé sur deux lignes : on retire tout blanc
+  const secretKey = options.secretKey.replace(/\s+/g, "");
+  const headers = { apikey: secretKey, authorization: `Bearer ${secretKey}` };
 
   /** Appel au stockage ; l'erreur ne recopie jamais l'adresse (elle pourrait contenir un secret). */
   const send = async (url: string, init: RequestInit): Promise<Response> => {

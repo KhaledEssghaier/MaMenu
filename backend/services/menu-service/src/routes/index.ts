@@ -84,10 +84,11 @@ export function createRouter({ db, internalToken, env, logger }: ServiceContext)
     internalToken,
   });
   let photos: PhotoStore | null = null;
-  if (env.SUPABASE_URL && !isValidStorageUrl(env.SUPABASE_URL)) {
+  const storageUrl = env.SUPABASE_URL?.trim();
+  if (storageUrl && !isValidStorageUrl(storageUrl)) {
     logger.error("SUPABASE_URL invalide : attendu https://<ref>.supabase.co (pas l'adresse postgresql://). Photos désactivées.");
-  } else if (env.SUPABASE_URL && env.SUPABASE_SECRET_KEY) {
-    photos = createSupabasePhotoStore({ supabaseUrl: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY });
+  } else if (storageUrl && env.SUPABASE_SECRET_KEY?.trim()) {
+    photos = createSupabasePhotoStore({ supabaseUrl: storageUrl, secretKey: env.SUPABASE_SECRET_KEY });
   } else {
     logger.warn("SUPABASE_URL ou SUPABASE_SECRET_KEY absente : envoi de photos désactivé.");
   }

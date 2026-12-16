@@ -53,4 +53,23 @@ describe("photos", () => {
     expect(String(err)).toContain("injoignable");
     expect(String(err)).not.toContain("secret");
   });
+
+  it("répare une clé coupée sur deux lignes et ne la montre jamais dans une erreur", async () => {
+    const seen: Record<string, string>[] = [];
+    const realFetch = (async (_url: string, init: RequestInit) => {
+      new Headers(init.headers); // lève une erreur si une valeur contient un retour à la ligne
+      seen.push(init.headers as Record<string, string>);
+      return new Response("{}", { status: 200 });
+    }) as unknown as typeof fetch;
+    const store = createSupabasePhotoStore({ supabaseUrl: " https://x.supabase.co \n", secretKey: "sb_secret_ab\ncd ", fetch: realFetch });
+    await store.put("a.webp", Buffer.from("x"), "image/webp");
+    expect(seen[0].apikey).toBe("sb_secret_abcd");
+
+    const failing = (async () => {
+      throw new TypeError('Headers.append: "sb_secret_zz\nyy" is an invalid header value.');
+    }) as unknown as typeof fetch;
+    const broken = createSupabasePhotoStore({ supabaseUrl: "https://x.supabase.co", secretKey: "k", fetch: failing });
+    const err = await broken.put("a.webp", Buffer.from("x"), "image/webp").catch((e: Error) => e);
+    expect(String(err)).not.toContain("sb_secret");
+  });
 });
