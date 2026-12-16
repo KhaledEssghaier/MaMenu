@@ -11,9 +11,10 @@ import {
   type OwnershipChecker,
   type ServiceContext,
 } from "@mamenu/backend-shared";
-import { Router, type NextFunction, type Request, type Response } from "express";
+import express, { Router, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
 import { DEMO_MENU } from "../demo-menu.js";
+import { createSupabasePhotoStore, detectPhotoType, PHOTO_MAX_BYTES, type PhotoStore } from "../photos.js";
 
 /** Nom traduit : le français est obligatoire, l'arabe et l'anglais facultatifs. */
 const localized = (max: number) =>
@@ -73,6 +74,8 @@ const money = (value: string | number) => Number(value);
 export interface MenuDependencies {
   db: Database | null;
   checkOwnership: OwnershipChecker;
+  /** null tant que SUPABASE_URL et SUPABASE_SECRET_KEY ne sont pas configurées */
+  photos?: PhotoStore | null;
 }
 
 export function createRouter({ db, internalToken, env }: ServiceContext): Router {
@@ -80,10 +83,14 @@ export function createRouter({ db, internalToken, env }: ServiceContext): Router
     baseUrl: env.ESTABLISHMENT_SERVICE_URL ?? "http://localhost:4002",
     internalToken,
   });
-  return createMenuRouter({ db, checkOwnership: createOwnershipChecker(establishments) });
+  const photos =
+    env.SUPABASE_URL && env.SUPABASE_SECRET_KEY
+      ? createSupabasePhotoStore({ supabaseUrl: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY })
+      : null;
+  return createMenuRouter({ db, checkOwnership: createOwnershipChecker(establishments), photos });
 }
 
-export function createMenuRouter({ db, checkOwnership }: MenuDependencies): Router {
+export function createMenuRouter({ db, checkOwnership, photos = null }: MenuDependencies): Router {
   const router = Router();
   const service = getService("menu-service");
 
@@ -299,7 +306,62 @@ export function createMenuRouter({ db, checkOwnership }: MenuDependencies): Rout
     handle(async (req, res) => {
       const id = parseInput(uuid, req.params.id);
       await ownerOf(req, await establishmentOf("products", id));
-      await database().query("delete from public.products where id = $1", [id]);
+      const { rows } = await database().query<{ photo_url: string | null }>(
+        "delete from public.products where id = $1 returning photo_url",
+        [id],
+      );
+      if (rows[0]?.photo_url && photos) await photos.removeByUrl(rows[0].photo_url).catch(() => undefined);
+      res.status(204).end();
+    }),
+  );
+
+  // -------------------------------------------------------------------
+  // Photo d'un produit (déjà réduite et compressée par le navigateur)
+  // -------------------------------------------------------------------
+  const photoStore = (): PhotoStore => {
+    if (!photos) throw new HttpError(503, "photos_unavailable", "Le stockage des photos n'est pas configuré");
+    return photos;
+  };
+
+  router.put(
+    "/products/:id/photo",
+    requireUser("owner"),
+    express.raw({ type: () => true, limit: PHOTO_MAX_BYTES }),
+    handle(async (req, res) => {
+      const id = parseInput(uuid, req.params.id);
+      const establishmentId = await establishmentOf("products", id);
+      await ownerOf(req, establishmentId);
+      const bytes = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      const type = detectPhotoType(bytes);
+      if (!type) throw new HttpError(400, "invalid_photo", "Envoyez une photo WebP ou JPEG");
+      const ext = type === "image/webp" ? "webp" : "jpg";
+      // Nom unique à chaque envoi : la nouvelle photo s'affiche tout de suite malgré les caches
+      const path = `${establishmentId}/${id}-${Date.now().toString(36)}.${ext}`;
+      const url = await photoStore().put(path, bytes, type);
+      const { rows } = await database().query<{ old: string | null }>(
+        `update public.products p set photo_url = $2
+           from (select photo_url as old from public.products where id = $1) o
+          where p.id = $1 returning o.old`,
+        [id, url],
+      );
+      if (rows[0]?.old) await photoStore().removeByUrl(rows[0].old).catch(() => undefined);
+      res.json({ photoUrl: url });
+    }),
+  );
+
+  router.delete(
+    "/products/:id/photo",
+    requireUser("owner"),
+    handle(async (req, res) => {
+      const id = parseInput(uuid, req.params.id);
+      await ownerOf(req, await establishmentOf("products", id));
+      const { rows } = await database().query<{ old: string | null }>(
+        `update public.products p set photo_url = null
+           from (select photo_url as old from public.products where id = $1) o
+          where p.id = $1 returning o.old`,
+        [id],
+      );
+      if (rows[0]?.old && photos) await photos.removeByUrl(rows[0].old).catch(() => undefined);
       res.status(204).end();
     }),
   );

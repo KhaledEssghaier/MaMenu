@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { compressPhoto, PhotoError } from "@/lib/photo";
 import { session } from "@/lib/session";
 import { ProHeader } from "./pro-header";
 import { useApiErrorMessage } from "./use-api-error";
@@ -24,6 +25,7 @@ interface Product {
   name: Localized;
   description: Partial<Localized>;
   price: number;
+  photoUrl: string | null;
   available: boolean;
   prepMinutes: number;
   station: "kitchen" | "bar";
@@ -326,7 +328,9 @@ export function MenuEditor() {
             <ul className="divide-y divide-stone-200">
               {category.products.map((product, pIndex) => (
                 <li key={product.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
-                  <div className="min-w-0 flex-1 basis-full sm:basis-0">
+                  <div className="flex min-w-0 flex-1 basis-full items-center gap-3 sm:basis-0">
+                  <ProductThumb url={product.photoUrl} available={product.available} />
+                  <div className="min-w-0 flex-1">
                     <p className={`font-semibold ${product.available ? "" : "text-stone-400 line-through"}`}>
                       {pick(product.name, locale)}
                     </p>
@@ -345,6 +349,7 @@ export function MenuEditor() {
                         </span>
                       )}
                     </p>
+                  </div>
                   </div>
                   <label className="me-auto flex min-h-11 items-center gap-2 text-sm sm:me-0">
                     <input
@@ -458,7 +463,7 @@ export function MenuEditor() {
                 }
               : undefined
           }
-          onSave={(payload, groups) =>
+          onSave={(payload, groups, photo) =>
             act(async () => {
               let id = editing.product?.id;
               if (id) {
@@ -471,6 +476,11 @@ export function MenuEditor() {
                 id = res.id;
               }
               await call(`/menu/products/${id}/options`, { method: "PUT", body: { groups } });
+              if (photo?.kind === "set") {
+                await call(`/menu/products/${id}/photo`, { method: "PUT", body: photo.blob });
+              } else if (photo?.kind === "remove") {
+                await call(`/menu/products/${id}/photo`, { method: "DELETE" });
+              }
               setEditing(null);
               await reload(cafeId);
             }, t("saved"))
@@ -484,6 +494,27 @@ export function MenuEditor() {
 // ---------------------------------------------------------------------------
 // Formulaire d'un produit (ajout ou modification)
 // ---------------------------------------------------------------------------
+/** Changement de photo demandé dans le formulaire, appliqué à l'enregistrement */
+type PhotoChange = { kind: "set"; blob: Blob } | { kind: "remove" } | null;
+
+/** Vignette carrée d'un produit (ou une case vide). */
+function ProductThumb({ url, available }: { url: string | null; available: boolean }) {
+  return url ? (
+    // Photo déjà réduite et compressée à l'envoi, servie par Supabase Storage
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={url}
+      alt=""
+      loading="lazy"
+      className={`size-14 shrink-0 rounded-xl object-cover ${available ? "" : "opacity-40 grayscale"}`}
+    />
+  ) : (
+    <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-xl bg-stone-100 text-xl text-stone-400">
+      ◻
+    </span>
+  );
+}
+
 interface ProductPayload {
   categoryId: string;
   name: Localized;
@@ -502,14 +533,42 @@ function ProductForm(props: {
   busy: boolean;
   onCancel: () => void;
   onDelete?: () => void;
-  onSave: (payload: ProductPayload, groups: OptionGroup[]) => Promise<void>;
+  onSave: (payload: ProductPayload, groups: OptionGroup[], photo: PhotoChange) => Promise<void>;
 }) {
   const { categories, product, busy, onCancel, onDelete, onSave } = props;
   const t = useTranslations("menuPage");
   const tEditor = useTranslations("pro.menuEditor");
   const tCommon = useTranslations("common");
   const tBadges = useTranslations("badges");
+  const tErrors = useTranslations("apiErrors");
   const locale = useLocale();
+
+  const [photo, setPhoto] = useState<PhotoChange>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [photoState, setPhotoState] = useState<{ working: boolean; error: string | null; size: number | null }>({
+    working: false,
+    error: null,
+    size: null,
+  });
+  // Libère l'aperçu local quand il change ou que le formulaire se ferme
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
+  const shownPhoto = preview ?? (photo?.kind === "remove" ? null : (product?.photoUrl ?? null));
+
+  const choosePhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setPhotoState({ working: true, error: null, size: null });
+    try {
+      const blob = await compressPhoto(file);
+      setPhoto({ kind: "set", blob });
+      setPreview(URL.createObjectURL(blob));
+      setPhotoState({ working: false, error: null, size: blob.size });
+    } catch (err) {
+      const code = err instanceof PhotoError ? err.code : "photo_unreadable";
+      setPhotoState({ working: false, error: tErrors(code), size: null });
+    }
+  };
 
   const [categoryId, setCategoryId] = useState(product?.categoryId ?? props.categoryId);
   const [name, setName] = useState<Localized>({ fr: "", ar: "", en: "", ...product?.name });
@@ -548,6 +607,7 @@ function ProductForm(props: {
         minSelect: Math.min(g.minSelect, g.options.length),
         options: g.options.map((o) => ({ ...o, priceDelta: Number(String(o.priceDelta).replace(",", ".")) || 0 })),
       })),
+      photo,
     );
   };
 
@@ -597,6 +657,58 @@ function ProductForm(props: {
         </h2>
 
         {field("p-name-fr", tEditor("name"), name.fr, (v) => setName({ ...name, fr: v }), { required: true })}
+
+        <div className="flex items-center gap-4">
+          {shownPhoto ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={shownPhoto} alt={t("photo")} className="size-24 shrink-0 rounded-2xl object-cover" />
+          ) : (
+            <span className="grid size-24 shrink-0 place-items-center rounded-2xl bg-stone-100 text-center text-xs text-stone-500">
+              {t("noPhoto")}
+            </span>
+          )}
+          <div className="flex min-w-0 flex-col items-start gap-2">
+            <label className="btn-ghost cursor-pointer">
+              {shownPhoto ? t("changePhoto") : t("choosePhoto")}
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                disabled={busy || photoState.working}
+                onChange={(e) => {
+                  void choosePhoto(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            {shownPhoto && (
+              <button
+                type="button"
+                className="text-sm font-medium text-red-700"
+                disabled={busy || photoState.working}
+                onClick={() => {
+                  setPreview(null);
+                  setPhoto(product?.photoUrl ? { kind: "remove" } : null);
+                  setPhotoState({ working: false, error: null, size: null });
+                }}
+              >
+                {t("removePhoto")}
+              </button>
+            )}
+            <p className="text-sm text-stone-500" aria-live="polite">
+              {photoState.working
+                ? t("photoWorking")
+                : photoState.size !== null
+                  ? t("photoReady", { kb: Math.max(1, Math.round(photoState.size / 1024)) })
+                  : t("photoHelp")}
+            </p>
+            {photoState.error && (
+              <p className="alert-error text-sm" role="alert">
+                {photoState.error}
+              </p>
+            )}
+          </div>
+        </div>
         {field("p-desc-fr", tEditor("description"), description.fr, (v) => setDescription({ ...description, fr: v }), {
           multiline: true,
         })}
@@ -791,7 +903,7 @@ function ProductForm(props: {
         </fieldset>
 
         <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-wrap gap-2 bg-white/95 p-5 pt-3">
-          <button type="submit" className="btn-primary" disabled={busy}>
+          <button type="submit" className="btn-primary" disabled={busy || photoState.working}>
             {tCommon("save")}
           </button>
           <button type="button" className="btn-ghost" onClick={onCancel}>

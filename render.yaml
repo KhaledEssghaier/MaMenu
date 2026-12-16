@@ -93,7 +93,10 @@ services:
       - fromGroup: mamenu-internal
       - key: ESTABLISHMENT_SERVICE_URL
         value: https://mamenu-establishment.onrender.com
+      - key: SUPABASE_URL
+        value: https://snxqkvccuozorailyyhl.supabase.co
       # À ajouter dans Render (Environment) : DATABASE_URL (rôle svc_menu)
+      # et SUPABASE_SECRET_KEY (clé secrète Supabase, pour les photos)
 
   - type: web
     name: mamenu-order
