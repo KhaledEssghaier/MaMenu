@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSupabasePhotoStore, detectPhotoType, isValidStorageUrl } from "../src/photos.js";
+import { createSupabasePhotoStore, detectImageType, detectPhotoType, isValidStorageUrl } from "../src/photos.js";
 
 describe("photos", () => {
   it("reconnaît WebP et JPEG par leurs octets, refuse le reste", () => {
@@ -71,5 +71,26 @@ describe("photos", () => {
     const broken = createSupabasePhotoStore({ supabaseUrl: "https://x.supabase.co", secretKey: "k", fetch: failing });
     const err = await broken.put("a.webp", Buffer.from("x"), "image/webp").catch((e: Error) => e);
     expect(String(err)).not.toContain("sb_secret");
+  });
+
+  it("PNG accepté pour le logo seulement", () => {
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    expect(detectImageType(png)).toBe("image/png");
+    expect(detectPhotoType(png)).toBeNull();
+  });
+
+  it("retire les anciens fichiers d'un dossier, garde le nouveau", async () => {
+    const calls: { url: string; body: string }[] = [];
+    const fakeFetch = (async (url: string, init: RequestInit) => {
+      calls.push({ url, body: String(init.body) });
+      if (url.includes("/object/list/")) {
+        return Response.json([{ name: "logo-a.png" }, { name: "logo-b.png" }, { name: "cover-a.webp" }]);
+      }
+      return new Response("[]", { status: 200 });
+    }) as unknown as typeof fetch;
+    const store = createSupabasePhotoStore({ supabaseUrl: "https://x.supabase.co", secretKey: "k", fetch: fakeFetch });
+    await store.removeOthers("cafe/brand", "logo-", "cafe/brand/logo-b.png");
+    expect(JSON.parse(calls[0].body)).toMatchObject({ prefix: "cafe/brand", search: "logo-" });
+    expect(JSON.parse(calls[1].body)).toEqual({ prefixes: ["cafe/brand/logo-a.png"] });
   });
 });

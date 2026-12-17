@@ -78,6 +78,9 @@ services:
       paths: ["backend/services/establishment-service/**", "backend/shared/**", "package-lock.json"]
     envVars:
       - fromGroup: mamenu-internal
+      # Adresse du stockage : seules les images MaMenu du café sont acceptées pour le logo et la couverture
+      - key: SUPABASE_URL
+        value: https://snxqkvccuozorailyyhl.supabase.co
 
   - type: web
     name: mamenu-menu
