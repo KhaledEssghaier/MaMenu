@@ -6,6 +6,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 const NAV = [
   { href: "/pro", key: "proHome.title" },
   { href: "/pro/menu", key: "menuPage.nav" },
+  { href: "/pro/tables", key: "tablesPage.nav" },
   { href: "/pro/equipe", key: "teamPage.title" },
 ] as const;
 

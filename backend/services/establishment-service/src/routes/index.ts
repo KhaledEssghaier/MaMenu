@@ -9,6 +9,7 @@ import {
 } from "@mamenu/backend-shared";
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
+import { createTablesRouter } from "./tables.js";
 
 /** « Café de la Plage » → « cafe-de-la-plage » (adresse du menu : /m/cafe-de-la-plage) */
 export function slugify(name: string): string {
@@ -92,6 +93,9 @@ export function createRouter({ db }: ServiceContext): Router {
       res.json({ establishments: rows });
     }),
   );
+
+  // Tables et QR codes
+  router.use(createTablesRouter(database));
 
   // Réservé aux autres services (bloqué par la gateway)
   router.get(
