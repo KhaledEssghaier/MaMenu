@@ -881,12 +881,12 @@
     "checking": "Checking the QR code…",
     "welcome": "Welcome to",
     "takeaway": "Takeaway",
-    "menuSoon": "Valid QR code ✓ The menu will open here very soon.",
     "invalidTitle": "QR code no longer valid",
     "invalidText": "This QR code was replaced or disabled. Ask the waiter for your table's new QR.",
     "networkTitle": "No connection",
     "networkText": "Check your internet connection and try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "opening": "Opening the menu…"
   },
   "ticket": {
     "label": "Sample order ticket",
@@ -924,5 +924,29 @@
       "new": "New",
       "cart": "View order · 3"
     }
+  },
+  "clientMenu": {
+    "categories": "Menu categories",
+    "takeaway": "Takeaway",
+    "soldOut": "Sold out",
+    "prep": "About {count} min",
+    "required": "Required · choose {count}",
+    "upTo": "Choose up to {count}",
+    "optional": "Optional",
+    "orderSoon": "Ordering from the table is coming very soon. Meanwhile, show this dish to the waiter.",
+    "empty": "This café's menu is coming soon.",
+    "poweredBy": "Online menu by",
+    "close": "Close",
+    "language": "Menu language",
+    "languages": {
+      "fr": "Français",
+      "ar": "العربية",
+      "en": "English"
+    },
+    "unknownTitle": "Menu not found",
+    "unknownText": "This address doesn't match any café. Scan your table's QR code again.",
+    "unavailableTitle": "The menu is loading",
+    "unavailableText": "The server is taking a moment to answer. Try again in a few seconds.",
+    "retry": "Try again"
   }
 }

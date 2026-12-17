@@ -54,6 +54,11 @@
 html {
   background: var(--ink);
 }
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
 body {
   background: var(--ink);
   color: var(--fg);
@@ -386,6 +391,34 @@ dialog.sheet {
   border-radius: 0;
   border-block: 0;
   border-inline-end: 0;
+}
+/* Fiche produit du menu client : monte du bas sur téléphone, centrée sur ordinateur */
+dialog.bottom-sheet {
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 0;
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 560px;
+  max-height: 92dvh;
+  border-radius: 22px 22px 0 0;
+  overflow: hidden;
+}
+@media (min-width: 640px) {
+  dialog.bottom-sheet {
+    margin: auto;
+    border-radius: 22px;
+  }
+}
+dialog[open].bottom-sheet {
+  animation: bottom-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes bottom-in {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
 }
 dialog::backdrop {
   background: rgba(8, 9, 10, 0.66);

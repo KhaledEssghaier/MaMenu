@@ -881,12 +881,12 @@
     "checking": "Vérification du QR code…",
     "welcome": "Bienvenue chez",
     "takeaway": "À emporter",
-    "menuSoon": "QR code valable ✓ Le menu s'ouvrira ici très bientôt.",
     "invalidTitle": "QR code plus valable",
     "invalidText": "Ce QR code a été remplacé ou désactivé. Demandez au serveur le nouveau QR de votre table.",
     "networkTitle": "Pas de connexion",
     "networkText": "Vérifiez votre connexion internet puis réessayez.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "opening": "Ouverture du menu…"
   },
   "ticket": {
     "label": "Exemple de ticket de commande",
@@ -924,5 +924,29 @@
       "new": "Nouveau",
       "cart": "Voir la commande · 3"
     }
+  },
+  "clientMenu": {
+    "categories": "Catégories du menu",
+    "takeaway": "À emporter",
+    "soldOut": "Épuisé",
+    "prep": "{count} min environ",
+    "required": "Obligatoire · {count} au choix",
+    "upTo": "Jusqu'à {count} au choix",
+    "optional": "Au choix",
+    "orderSoon": "La commande depuis la table arrive très bientôt. En attendant, montrez ce plat au serveur.",
+    "empty": "Le menu de ce café arrive bientôt.",
+    "poweredBy": "Menu en ligne par",
+    "close": "Fermer",
+    "language": "Langue du menu",
+    "languages": {
+      "fr": "Français",
+      "ar": "العربية",
+      "en": "English"
+    },
+    "unknownTitle": "Menu introuvable",
+    "unknownText": "Cette adresse ne correspond à aucun café. Scannez de nouveau le QR code de votre table.",
+    "unavailableTitle": "Le menu se charge",
+    "unavailableText": "Le serveur met un peu de temps à répondre. Réessayez dans quelques secondes.",
+    "retry": "Réessayer"
   }
 }

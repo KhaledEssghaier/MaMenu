@@ -20,6 +20,8 @@ export interface Cafe {
 
 interface ProContextValue {
   email: string;
+  /** Jeton du patron (pour les actions serveur, comme rafraîchir le menu public) */
+  token: string | null;
   call: <T>(path: string, options?: Omit<ApiOptions, "token">) => Promise<T>;
   logout: () => void;
   /** null pendant le chargement */
@@ -79,7 +81,7 @@ export function ProShell({ children }: { children: ReactNode }) {
   const t = useTranslations();
   const locale = useLocale();
   const pathname = usePathname();
-  const { ready, email, call, logout } = useOwner();
+  const { ready, email, token, call, logout } = useOwner();
   const message = useApiErrorMessage();
   const [cafes, setCafes] = useState<Cafe[] | null>(null);
   const [cafeId, setCafeId] = useState<string | null>(null);
@@ -123,8 +125,8 @@ export function ProShell({ children }: { children: ReactNode }) {
 
   const cafe = cafes?.find((c) => c.id === cafeId) ?? null;
   const value = useMemo(
-    () => ({ email, call, logout, cafes, cafe, selectCafe, addCafe, loadError }),
-    [email, call, logout, cafes, cafe, selectCafe, addCafe, loadError],
+    () => ({ email, token, call, logout, cafes, cafe, selectCafe, addCafe, loadError }),
+    [email, token, call, logout, cafes, cafe, selectCafe, addCafe, loadError],
   );
 
   const active = (href: string) => (href === "/pro" ? pathname === "/pro" : pathname.startsWith(href));
