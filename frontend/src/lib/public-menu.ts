@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import type { CafeInfo, MenuTheme } from "./menu-theme";
 
 /**
  * Menu public d'un café, préparé côté serveur et gardé en cache par Next.js
@@ -38,7 +39,8 @@ export interface PublicCafe {
   id: string;
   name: string;
   slug: string;
-  city: string | null;
+  theme: MenuTheme;
+  info: CafeInfo;
 }
 export type PublicMenuResult =
   | { status: "ok"; cafe: PublicCafe; categories: PublicCategory[] }
@@ -71,7 +73,11 @@ export async function getPublicMenu(slug: string): Promise<PublicMenuResult> {
     const { categories } = (await menuRes.json()) as { categories: PublicCategory[] };
     // Rafraîchi chaque minute au plus tard, et tout de suite quand le patron modifie le menu
     cacheLife("minutes");
-    return { status: "ok", cafe: { id: cafe.id, name: cafe.name, slug: cafe.slug, city: cafe.city }, categories };
+    return {
+      status: "ok",
+      cafe: { id: cafe.id, name: cafe.name, slug: cafe.slug, theme: cafe.theme, info: cafe.info },
+      categories,
+    };
   } catch {
     // Panne passagère : on ne la garde pas en cache
     cacheLife("seconds");

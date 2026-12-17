@@ -14,7 +14,7 @@ import {
 import express, { Router, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
 import { DEMO_MENU } from "../demo-menu.js";
-import { createSupabasePhotoStore, detectPhotoType, isValidStorageUrl, PHOTO_MAX_BYTES, type PhotoStore } from "../photos.js";
+import { createSupabasePhotoStore, detectImageType, detectPhotoType, isValidStorageUrl, PHOTO_MAX_BYTES, type PhotoStore } from "../photos.js";
 
 /** Nom traduit : le français est obligatoire, l'arabe et l'anglais facultatifs. */
 const localized = (max: number) =>
@@ -365,6 +365,30 @@ export function createMenuRouter({ db, checkOwnership, photos = null }: MenuDepe
       );
       if (rows[0]?.old) await photoStore().removeByUrl(rows[0].old).catch(() => undefined);
       res.json({ photoUrl: url });
+    }),
+  );
+
+  // Logo et photo de couverture du café (l'adresse est ensuite enregistrée par establishment-service)
+  router.put(
+    "/media/:establishmentId/:kind",
+    requireUser("owner"),
+    express.raw({ type: () => true, limit: PHOTO_MAX_BYTES }),
+    handle(async (req, res) => {
+      const establishmentId = parseInput(uuid, req.params.establishmentId);
+      const kind = parseInput(z.enum(["logo", "cover"]), req.params.kind);
+      await ownerOf(req, establishmentId);
+      const bytes = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      const type = detectImageType(bytes);
+      if (!type) throw new HttpError(400, "invalid_photo", "Envoyez une image WebP, JPEG ou PNG");
+      const ext = type === "image/webp" ? "webp" : type === "image/png" ? "png" : "jpg";
+      const folder = `${establishmentId}/brand`;
+      const path = `${folder}/${kind}-${Date.now().toString(36)}.${ext}`;
+      const url = await photoStore().put(path, bytes, type);
+      // Les anciens fichiers de ce type sont retirés (la page publique n'en a plus besoin)
+      await photoStore()
+        .removeOthers(folder, `${kind}-`, path)
+        .catch(() => undefined);
+      res.json({ url });
     }),
   );
 

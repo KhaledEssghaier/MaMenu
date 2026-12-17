@@ -35,7 +35,7 @@ describe.skipIf(!EST_URL || !ADMIN_URL)("tables et QR (base réelle)", () => {
     ]);
     app = express();
     app.use(express.json());
-    app.use(createRouter({ db: estDb, logger, internalToken: "x".repeat(32), env: {} }));
+    app.use(createRouter({ db: estDb, logger, internalToken: "x".repeat(32), env: { SUPABASE_URL: "https://x.supabase.co" } }));
     app.use(errorHandler(logger));
     const res = await request(app).post("/").set(asA).send({ name: "Café Tables Test", slug: "cafe-tables-test" }).expect(201);
     cafe = res.body.id;
@@ -104,9 +104,64 @@ describe.skipIf(!EST_URL || !ADMIN_URL)("tables et QR (base réelle)", () => {
 
   it("6. fiche publique d'un café par son adresse, sans connexion", async () => {
     const res = await request(app).get("/public/cafe-tables-test").expect(200);
-    expect(res.body).toEqual({ id: cafe, name: "Café Tables Test", slug: "cafe-tables-test", city: null });
+    expect(res.body).toMatchObject({ id: cafe, name: "Café Tables Test", slug: "cafe-tables-test" });
+    expect(res.body.theme).toMatchObject({ baseTheme: "dark_luxury", primaryColor: "#E8A33D", showCover: true });
+    expect(res.body).not.toHaveProperty("owner_id");
     await request(app).get("/public/inconnu-xyz").expect(404);
     await request(app).get("/public/'%20or%201=1").expect(404);
+  });
+
+  it("7. apparence : enregistre le style, la couleur, les images du café et les infos", async () => {
+    const img = (name: string) => `https://x.supabase.co/storage/v1/object/public/menu-photos/${cafe}/brand/${name}`;
+    const body = {
+      theme: {
+        baseTheme: "classic_paper",
+        primaryColor: "#1f6f5c",
+        showCover: true,
+        coverType: "background",
+        backgroundUrl: img("cover-a.webp"),
+        backgroundDim: 40,
+      },
+      info: {
+        logoUrl: img("logo-a.png"),
+        address: "12 rue de Marseille",
+        city: "Tunis",
+        phone: "+216 71 000 000",
+        instagram: "@cafe.jasmins",
+        facebook: "https://www.facebook.com/cafejasmins/",
+        wifiName: "Jasmins",
+        wifiPassword: "cafe2026",
+      },
+    };
+    const saved = await request(app).put(`/${cafe}/branding`).set(asA).send(body).expect(200);
+    expect(saved.body.theme).toMatchObject({ baseTheme: "classic_paper", primaryColor: "#1F6F5C", backgroundDim: 40 });
+    expect(saved.body.info).toMatchObject({
+      instagram: "https://instagram.com/cafe.jasmins",
+      facebook: "https://www.facebook.com/cafejasmins",
+      wifiName: "Jasmins",
+    });
+    const pub = await request(app).get("/public/cafe-tables-test").expect(200);
+    expect(pub.body.info).toMatchObject({ city: "Tunis", phone: "+216 71 000 000", logoUrl: img("logo-a.png") });
+    expect(pub.body.theme.baseTheme).toBe("classic_paper");
+    expect((await request(app).get(`/${cafe}/branding`).set(asA).expect(200)).body).toEqual(saved.body);
+  });
+
+  it("8. apparence : refuse une image d'un autre café ou d'ailleurs, un lien inconnu, un autre patron", async () => {
+    const base = (await request(app).get(`/${cafe}/branding`).set(asA).expect(200)).body;
+    const put = (as: Record<string, string>, patch: Record<string, unknown>) =>
+      request(app).put(`/${cafe}/branding`).set(as).send({ ...base, ...patch });
+    await put(asA, { info: { ...base.info, logoUrl: "https://evil.example/logo.png" } }).expect(400);
+    await put(asA, {
+      info: { ...base.info, logoUrl: "https://x.supabase.co/storage/v1/object/public/menu-photos/00000000-0000-4000-8000-000000000000/brand/logo.png" },
+    }).expect(400);
+    expect((await put(asA, { info: { ...base.info, instagram: "https://evil.example/x" } }).expect(400)).body.error.code).toBe(
+      "invalid_instagram",
+    );
+    await put(asA, { theme: { ...base.theme, baseTheme: "generated" } }).expect(400);
+    await put(asA, { theme: { ...base.theme, primaryColor: "red" } }).expect(400);
+    await put(asB, {}).expect(404);
+    await request(app).get(`/${cafe}/branding`).set(asB).expect(404);
+    await request(app).get(`/${cafe}/branding`).expect(401);
   });
 
   it("5. supprime une table, mais jamais « À emporter »", async () => {

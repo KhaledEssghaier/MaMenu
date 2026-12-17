@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { BookOpen, Globe, House, LogOut, QrCode, Users } from "lucide-react";
+import { BookOpen, Globe, House, LogOut, Palette, QrCode, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -73,6 +73,7 @@ const NAV = [
   { href: "/pro", key: "pro.nav.home", icon: House },
   { href: "/pro/menu", key: "menuPage.nav", icon: BookOpen },
   { href: "/pro/tables", key: "tablesPage.nav", icon: QrCode },
+  { href: "/pro/apparence", key: "appearance.nav", icon: Palette },
   { href: "/pro/equipe", key: "teamPage.title", icon: Users },
 ] as const;
 
@@ -223,14 +224,14 @@ export function ProShell({ children }: { children: ReactNode }) {
         {/* Onglets en bas (téléphone) */}
         <nav
           aria-label={t("pro.space")}
-          className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+          className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
         >
           {NAV.map(({ href, key, icon: Icon }) => (
             <Link
               key={href}
               href={href}
               aria-current={active(href) ? "page" : undefined}
-              className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[12.5px] ${
+              className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[12px] ${
                 active(href) ? "font-medium text-crema" : "text-muted"
               }`}
             >

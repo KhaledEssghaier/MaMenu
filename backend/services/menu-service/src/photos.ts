@@ -11,13 +11,15 @@ export const PHOTO_BUCKET = "menu-photos";
 /** Taille maximale acceptée après compression dans le navigateur */
 export const PHOTO_MAX_BYTES = 1024 * 1024;
 
-export type PhotoType = "image/webp" | "image/jpeg";
+export type PhotoType = "image/webp" | "image/jpeg" | "image/png";
 
 export interface PhotoStore {
   /** Envoie la photo et renvoie son adresse publique */
   put(path: string, bytes: Buffer, type: PhotoType): Promise<string>;
   /** Supprime une photo à partir de son adresse publique (ignore les adresses étrangères) */
   removeByUrl(url: string): Promise<void>;
+  /** Supprime les fichiers d'un dossier dont le nom commence par `start`, sauf `keep` */
+  removeOthers(folder: string, start: string, keep: string): Promise<void>;
 }
 
 /** Reconnaît le format par ses premiers octets, sans faire confiance à l'en-tête. */
@@ -27,6 +29,13 @@ export function detectPhotoType(bytes: Buffer): PhotoType | null {
   }
   if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
   return null;
+}
+
+/** Comme detectPhotoType, en acceptant aussi le PNG (logos avec transparence). */
+export function detectImageType(bytes: Buffer): PhotoType | null {
+  const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.length >= 8 && PNG.every((b, i) => bytes[i] === b)) return "image/png";
+  return detectPhotoType(bytes);
 }
 
 /**
@@ -92,6 +101,25 @@ export function createSupabasePhotoStore(options: {
         signal: AbortSignal.timeout(15_000),
       });
       if (!res.ok) throw new Error(`Stockage des photos : suppression HTTP ${res.status}`);
+    },
+    async removeOthers(folder, start, keep) {
+      const res = await send(`${base}/storage/v1/object/list/${bucket}`, {
+        method: "POST",
+        headers: { ...headers, "content-type": "application/json" },
+        body: JSON.stringify({ prefix: folder, search: start, limit: 100 }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!res.ok) throw new Error(`Stockage des photos : liste HTTP ${res.status}`);
+      const files = (await res.json()) as { name: string }[];
+      const old = files.map((f) => `${folder}/${f.name}`).filter((p) => p !== keep && p.startsWith(`${folder}/${start}`));
+      if (old.length === 0) return;
+      const del = await send(`${base}/storage/v1/object/${bucket}`, {
+        method: "DELETE",
+        headers: { ...headers, "content-type": "application/json" },
+        body: JSON.stringify({ prefixes: old }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!del.ok) throw new Error(`Stockage des photos : suppression HTTP ${del.status}`);
     },
   };
 }

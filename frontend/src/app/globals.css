@@ -1,5 +1,9 @@
 @import "tailwindcss";
 @import "@fontsource-variable/readex-pro";
+/* Titres des styles « Papier classique » (Amiri) et « Rétro » (Lalezar) du menu client, latin et arabe */
+@import "@fontsource/amiri/400.css";
+@import "@fontsource/amiri/700.css";
+@import "@fontsource/lalezar/index.css";
 
 /* =====================================================================
    MaMenu — « Comptoir du soir »
@@ -243,7 +247,7 @@ h3 {
   }
   .badge-crema {
     background: var(--crema-soft);
-    color: var(--crema);
+    color: var(--accent-text, var(--crema));
     border-color: transparent;
   }
   .badge-ok {
@@ -351,6 +355,12 @@ h3 {
     background: linear-gradient(90deg, var(--surface) 0%, var(--raised) 50%, var(--surface) 100%);
     background-size: 200% 100%;
     animation: skeleton 1.4s ease-in-out infinite;
+  }
+
+  /* Titres du menu client : police du style choisi */
+  .menu-heading {
+    font-family: var(--menu-heading, inherit);
+    font-weight: var(--menu-heading-weight, 600);
   }
 
   /* Prix et nombres alignés */

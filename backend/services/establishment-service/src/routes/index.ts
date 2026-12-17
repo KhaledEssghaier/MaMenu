@@ -9,6 +9,7 @@ import {
 } from "@mamenu/backend-shared";
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
+import { BRANDING_SELECT, createBrandingRouter, toBranding, type BrandingRow } from "./branding.js";
 import { createTablesRouter } from "./tables.js";
 
 /** « Café de la Plage » → « cafe-de-la-plage » (adresse du menu : /m/cafe-de-la-plage) */
@@ -31,7 +32,7 @@ const handle = (fn: Handler) => (req: Request, res: Response, next: NextFunction
  * Cafés et restaurants. Pour l'instant : un patron crée et liste ses cafés,
  * et les autres services demandent qui est le patron d'un café.
  */
-export function createRouter({ db }: ServiceContext): Router {
+export function createRouter({ db, env }: ServiceContext): Router {
   const router = Router();
 
   router.get("/", (_req, res) => {
@@ -102,17 +103,17 @@ export function createRouter({ db }: ServiceContext): Router {
       if (typeof slug !== "string" || !/^[a-z0-9-]{3,60}$/.test(slug)) {
         throw new HttpError(404, "not_found", "Café introuvable");
       }
-      const { rows } = await database().query(
-        "select id, name, slug, city from public.establishments where slug = $1",
-        [slug],
-      );
+      const { rows } = await database().query<BrandingRow>(`${BRANDING_SELECT} where e.slug = $1`, [slug]);
       if (!rows[0]) throw new HttpError(404, "not_found", "Café introuvable");
-      res.set("cache-control", "public, max-age=60").json(rows[0]);
+      const { id, name, slug: cafeSlug } = rows[0];
+      res.set("cache-control", "public, max-age=60").json({ id, name, slug: cafeSlug, ...toBranding(rows[0]) });
     }),
   );
 
   // Tables et QR codes
   router.use(createTablesRouter(database));
+  // Apparence du menu client
+  router.use(createBrandingRouter(database, env.SUPABASE_URL));
 
   // Réservé aux autres services (bloqué par la gateway)
   router.get(

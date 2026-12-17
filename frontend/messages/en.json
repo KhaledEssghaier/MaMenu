@@ -639,7 +639,9 @@
     "table_name_taken": "A table already has this name.",
     "too_many_tables": "Maximum number of tables reached (300).",
     "takeaway_required": "The “Takeaway” table can't be deleted (you can disable it).",
-    "qr_not_found": "This QR code is no longer valid."
+    "qr_not_found": "This QR code is no longer valid.",
+    "invalid_instagram": "Instagram link not recognised: write @name or the instagram.com address.",
+    "invalid_facebook": "Facebook link not recognised: write the page name or the facebook.com address."
   },
   "proHome": {
     "title": "My cafés",
@@ -947,6 +949,76 @@
     "unknownText": "This address doesn't match any café. Scan your table's QR code again.",
     "unavailableTitle": "The menu is loading",
     "unavailableText": "The server is taking a moment to answer. Try again in a few seconds.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "dishOfDay": "Dish of the day",
+    "infoTitle": "Practical info",
+    "wifi": "Wi-Fi",
+    "copyPassword": "Copy",
+    "copied": "Copied"
+  },
+  "appearance": {
+    "nav": "Appearance",
+    "title": "Menu appearance",
+    "subtitle": "The style, colour and info your customers see when they scan the QR.",
+    "openMenu": "View my menu",
+    "upToDate": "Saved",
+    "saved": "Appearance saved: your customers see the new menu.",
+    "styleTitle": "Style",
+    "styleHelp": "Choose the overall look. The colour can be changed just below.",
+    "styles": {
+      "dark_luxury": {
+        "name": "Dark chic",
+        "sample": "Café"
+      },
+      "modern_glass": {
+        "name": "Modern light",
+        "sample": "Café"
+      },
+      "classic_paper": {
+        "name": "Classic paper",
+        "sample": "Café"
+      },
+      "retro": {
+        "name": "Retro",
+        "sample": "Café"
+      },
+      "editorial": {
+        "name": "Editorial",
+        "sample": "Café"
+      }
+    },
+    "colorTitle": "Main colour",
+    "colorHelp": "Buttons, selected category and badges.",
+    "customColor": "Other colour",
+    "logoColor": "Logo colour {color}",
+    "logoColorHelp": "The colour marked with a star comes from your logo.",
+    "lowContrast": "This colour is hard to read on this background: coloured text will use the normal text colour.",
+    "logoTitle": "Logo",
+    "logoHelp": "Square is best, transparent background accepted (PNG). Shown at the top of the menu.",
+    "addLogo": "Add logo",
+    "changeLogo": "Change logo",
+    "removeLogo": "Remove",
+    "uploading": "Uploading…",
+    "coverTitle": "Cover",
+    "coverHelp": "The top of the menu: a photo of the café, the dish of the day, or nothing.",
+    "coverPhoto": "Café photo",
+    "coverDish": "Dish of the day",
+    "coverNone": "No image",
+    "addCover": "Add a photo",
+    "changeCover": "Change photo",
+    "removeCover": "Remove",
+    "dim": "Photo darkening: {value}%",
+    "noCoverYet": "Add a photo of your room, terrace or counter.",
+    "noDishOfDay": "No product has the “Dish of the day” badge: add it in the menu editor.",
+    "infoTitle": "Café info",
+    "infoHelp": "Shown at the bottom of the menu. Leave empty what you don't want to show.",
+    "phone": "Phone",
+    "city": "City",
+    "address": "Address",
+    "wifiName": "Wi-Fi name",
+    "wifiPassword": "Wi-Fi password",
+    "preview": "Preview",
+    "previewDirty": "Preview of your changes, not saved yet.",
+    "previewSaved": "Your menu, as your customers see it."
   }
 }

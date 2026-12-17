@@ -33,6 +33,12 @@ const fakePhotos: PhotoStore = {
   async removeByUrl(url) {
     stored.delete(url);
   },
+  async removeOthers(folder, start, keep) {
+    for (const url of [...stored.keys()]) {
+      const path = url.replace("https://stockage.test/", "");
+      if (path.startsWith(`${folder}/${start}`) && path !== keep) stored.delete(url);
+    }
+  },
 };
 const WEBP = Buffer.concat([Buffer.from("RIFF\x10\x00\x00\x00WEBPVP8 ", "latin1"), Buffer.alloc(20)]);
 
@@ -248,6 +254,22 @@ describe.skipIf(!MENU_URL || !EST_URL || !ADMIN_URL)("éditeur de menu (base ré
     expect(typeof product.price).toBe("number");
     await request(menu).patch(`/categories/${catId}`).set(asA).send({ active: true }).expect(204);
     await request(menu).get("/public/pas-un-uuid").expect(400);
+  });
+
+  it("12. logo et couverture : PNG accepté, l'ancien logo retiré, autre patron refusé", async () => {
+    const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    const send = (as: Record<string, string>, kind: string, body: Buffer) =>
+      request(menu).put(`/media/${cafeA}/${kind}`).set(as).set("content-type", "image/png").send(body);
+    const first = await send(asA, "logo", PNG).expect(200);
+    expect(first.body.url).toMatch(new RegExp(`^https://stockage.test/${cafeA}/brand/logo-.+\\.png$`));
+    await new Promise((r) => setTimeout(r, 5));
+    const second = await send(asA, "logo", PNG).expect(200);
+    const cover = await send(asA, "cover", WEBP).expect(200);
+    const brand = [...stored.keys()].filter((u) => u.includes("/brand/"));
+    expect(brand.sort()).toEqual([second.body.url, cover.body.url].sort());
+    await send(asB, "logo", PNG).expect(404);
+    await send(asA, "autre", PNG).expect(400);
+    await send(asA, "logo", Buffer.from("GIF89a")).expect(400);
   });
 
   it("9. change l'ordre des catégories, masque une catégorie, supprime avec ses produits", async () => {
