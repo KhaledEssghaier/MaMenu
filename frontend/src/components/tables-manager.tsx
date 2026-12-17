@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Download, Pencil, Plus, Printer, RefreshCw, Trash2 } from "lucide-react";
+import { Download, Pencil, Plus, Printer, RefreshCw, Trash2, Wifi } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { groupByZone, pngFileName, qrCardPng, qrUrl, type DiningTable } from "@/lib/qr";
@@ -226,7 +226,7 @@ export function TablesManager() {
           })}
 
           <Section title={t("printFormats")} description={t("printHelp", { count: activeCount })} id="formats-title">
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {(["sheet", "a5", "a4"] as const).map((format) => (
                 <Link
                   key={format}
@@ -237,6 +237,16 @@ export function TablesManager() {
                   <span className="text-sm text-muted">{t(`formatHelp.${format}`)}</span>
                 </Link>
               ))}
+              <Link
+                href="/pro/tables/wifi"
+                className="flex flex-col gap-1 rounded-xl border border-line bg-raised p-4 hover:border-line-strong"
+              >
+                <span className="flex items-center gap-2 font-medium">
+                  <Wifi aria-hidden className="size-4 text-crema" />
+                  {t("wifiPoster")}
+                </span>
+                <span className="text-sm text-muted">{t("wifiPosterHelp")}</span>
+              </Link>
             </div>
           </Section>
         </>

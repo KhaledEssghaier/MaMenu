@@ -47,3 +47,12 @@ describe("QR des tables", () => {
     expect(paginate([], 6)).toEqual([]);
   });
 });
+
+import { wifiPayload } from "../src/lib/qr";
+describe("QR Wi-Fi", () => {
+  it("format reconnu par les téléphones, caractères spéciaux échappés", () => {
+    expect(wifiPayload("Jasmins", "cafe2026")).toBe("WIFI:T:WPA;S:Jasmins;P:cafe2026;;");
+    expect(wifiPayload('Café;Bar', 'a:b,c"d\\e')).toBe('WIFI:T:WPA;S:Café\\;Bar;P:a\\:b\\,c\\"d\\\\e;;');
+    expect(wifiPayload("Libre", "")).toBe("WIFI:T:nopass;S:Libre;;");
+  });
+});

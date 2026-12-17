@@ -877,7 +877,9 @@
     "active": "Active",
     "zoneHelp": "Optional. Tables are grouped by zone.",
     "added": "“{name}” added.",
-    "editTitle": "Edit “{name}”"
+    "editTitle": "Edit “{name}”",
+    "wifiPoster": "Wi-Fi poster",
+    "wifiPosterHelp": "Customers scan and connect without typing the password"
   },
   "qrLanding": {
     "checking": "Checking the QR code…",
@@ -953,8 +955,11 @@
     "dishOfDay": "Dish of the day",
     "infoTitle": "Practical info",
     "wifi": "Wi-Fi",
-    "copyPassword": "Copy",
-    "copied": "Copied"
+    "wifiConnect": "Connect",
+    "wifiCopied": "Password copied.",
+    "wifiOpen": "Open network, no password.",
+    "wifiSteps": "Open your phone's Wi-Fi settings, choose “{name}” and paste the password.",
+    "wifiTip": "Faster: scan the café's Wi-Fi poster with your camera and your phone connects by itself."
   },
   "appearance": {
     "nav": "Appearance",
@@ -1019,6 +1024,20 @@
     "wifiPassword": "Wi-Fi password",
     "preview": "Preview",
     "previewDirty": "Preview of your changes, not saved yet.",
-    "previewSaved": "Your menu, as your customers see it."
+    "previewSaved": "Your menu, as your customers see it.",
+    "wifiHelp": "A customer's phone can't join Wi-Fi by itself from a web page: print the Wi-Fi poster, a camera scan is enough.",
+    "wifiPosterLink": "Print the Wi-Fi poster"
+  },
+  "wifiPrint": {
+    "back": "Tables and QR codes",
+    "print": "Print / PDF",
+    "poster": "Wi-Fi poster",
+    "noWifi": "First add the Wi-Fi name and password in the Appearance tab.",
+    "addWifi": "Add the Wi-Fi",
+    "scanFr": "Scannez avec l'appareil photo pour vous connecter",
+    "scanAr": "امسح الرمز بالكاميرا للاتصال بالواي فاي",
+    "qrLabel": "Wi-Fi QR for {name}",
+    "network": "Network",
+    "password": "Password"
   }
 }

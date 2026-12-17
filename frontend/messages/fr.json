@@ -877,7 +877,9 @@
     "active": "Active",
     "zoneHelp": "Facultatif. Les tables sont regroupées par zone.",
     "added": "« {name} » ajoutée.",
-    "editTitle": "Modifier « {name} »"
+    "editTitle": "Modifier « {name} »",
+    "wifiPoster": "Affiche Wi-Fi",
+    "wifiPosterHelp": "Les clients scannent et se connectent sans taper le mot de passe"
   },
   "qrLanding": {
     "checking": "Vérification du QR code…",
@@ -953,8 +955,11 @@
     "dishOfDay": "Plat du jour",
     "infoTitle": "Infos pratiques",
     "wifi": "Wi-Fi",
-    "copyPassword": "Copier",
-    "copied": "Copié"
+    "wifiConnect": "Se connecter",
+    "wifiCopied": "Mot de passe copié.",
+    "wifiOpen": "Réseau ouvert, sans mot de passe.",
+    "wifiSteps": "Ouvrez les réglages Wi-Fi de votre téléphone, choisissez « {name} » et collez le mot de passe.",
+    "wifiTip": "Plus rapide : scannez l'affiche Wi-Fi du café avec l'appareil photo, le téléphone se connecte tout seul."
   },
   "appearance": {
     "nav": "Apparence",
@@ -1019,6 +1024,20 @@
     "wifiPassword": "Mot de passe du Wi-Fi",
     "preview": "Aperçu",
     "previewDirty": "Aperçu des changements, pas encore enregistrés.",
-    "previewSaved": "Votre menu, tel que vos clients le voient."
+    "previewSaved": "Votre menu, tel que vos clients le voient.",
+    "wifiHelp": "Le téléphone d'un client ne peut pas se connecter tout seul depuis une page web : imprimez l'affiche Wi-Fi, un scan avec l'appareil photo suffit.",
+    "wifiPosterLink": "Imprimer l'affiche Wi-Fi"
+  },
+  "wifiPrint": {
+    "back": "Tables et QR codes",
+    "print": "Imprimer / PDF",
+    "poster": "Affiche Wi-Fi",
+    "noWifi": "Ajoutez d'abord le nom et le mot de passe du Wi-Fi dans l'onglet Apparence.",
+    "addWifi": "Ajouter le Wi-Fi",
+    "scanFr": "Scannez avec l'appareil photo pour vous connecter",
+    "scanAr": "امسح الرمز بالكاميرا للاتصال بالواي فاي",
+    "qrLabel": "QR Wi-Fi du réseau {name}",
+    "network": "Réseau",
+    "password": "Mot de passe"
   }
 }

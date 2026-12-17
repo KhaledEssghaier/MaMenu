@@ -118,3 +118,12 @@ export function paginate<T>(items: T[], perPage: number): T[][] {
   for (let i = 0; i < items.length; i += perPage) pages.push(items.slice(i, i + perPage));
   return pages;
 }
+
+/**
+ * Contenu d'un QR Wi-Fi (format reconnu par l'appareil photo d'Android et
+ * d'iPhone) : en le scannant, le téléphone propose de rejoindre le réseau.
+ */
+export function wifiPayload(name: string, password: string): string {
+  const esc = (v: string) => v.replace(/([\\;,:"])/g, "\\$1");
+  return password ? `WIFI:T:WPA;S:${esc(name)};P:${esc(password)};;` : `WIFI:T:nopass;S:${esc(name)};;`;
+}
