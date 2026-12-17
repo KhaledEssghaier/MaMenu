@@ -15,6 +15,7 @@ database/
 | 2 | `20261214000001_microservices.sql` | Un rôle par microservice limité à ses tables ; appareils liés ; sessions de 12 h ; évènements entre services |
 | 3 | `20261215000001_garde_produits_services.sql` | La garde des produits laisse écrire menu-service (rôle `svc_menu`) |
 | 4 | `20261216000001_photos_produits.sql` | Bucket public `menu-photos` (Supabase Storage), écrit seulement par menu-service — test : `tests/test_photos_supabase.sql` |
+| 5 | `20261217000001_tables_qr.sql` | Jetons des QR courts (12 caractères) ; règles RLS de la migration 1 réservées à anon/authenticated — test : `tests/test_tables_qr_supabase.sql` |
 
 Une nouvelle modification de la base = un **nouveau fichier** `AAAAMMJJ000001_description.sql`. On ne modifie jamais une migration déjà lancée.
 
