@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, Eye, ImagePlus, Sparkles, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { refreshPublicMenu } from "@/app/actions/public-menu";
+import { Link } from "@/i18n/navigation";
 import {
   BASE_THEMES,
   contrast,
@@ -408,6 +409,12 @@ export function AppearanceEditor() {
                 dir="ltr"
                 max={64}
               />
+              <p className="help sm:col-span-2">
+                {t("wifiHelp")}{" "}
+                <Link href="/pro/tables/wifi" className="text-crema underline-offset-2 hover:underline">
+                  {t("wifiPosterLink")}
+                </Link>
+              </p>
             </div>
           </Section>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { AtSign, Check, Clock, Copy, Globe, MapPin, Phone, RotateCw, UtensilsCrossed, Wifi, X } from "lucide-react";
+import { AtSign, Check, Clock, Globe, MapPin, Phone, RotateCw, UtensilsCrossed, Wifi, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -315,33 +315,41 @@ function CafeInfoSection({ info }: { info: CafeInfo }) {
         {t("infoTitle")}
       </h2>
       {info.wifiName && (
-        <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4">
-          <Wifi aria-hidden className="size-6 shrink-0 text-[color:var(--accent-text)]" />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm text-muted">{t("wifi")}</p>
-            <p className="font-medium" dir="ltr">
-              {info.wifiName}
-            </p>
-            {info.wifiPassword && (
-              <p className="num text-muted" dir="ltr">
-                {info.wifiPassword}
+        <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+          <div className="flex items-center gap-4">
+            <Wifi aria-hidden className="size-6 shrink-0 text-[color:var(--accent-text)]" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-muted">{t("wifi")}</p>
+              <p className="font-medium" dir="ltr">
+                {info.wifiName}
               </p>
-            )}
-          </div>
-          {info.wifiPassword && (
+              {info.wifiPassword && (
+                <p className="num text-muted" dir="ltr">
+                  {info.wifiPassword}
+                </p>
+              )}
+            </div>
             <button
               type="button"
-              className="btn-secondary btn-sm"
-              onClick={() =>
-                void navigator.clipboard?.writeText(info.wifiPassword).then(() => {
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 2000);
-                })
-              }
+              className="btn-primary btn-sm"
+              aria-expanded={copied}
+              onClick={() => {
+                const done = () => setCopied(true);
+                if (info.wifiPassword && navigator.clipboard) {
+                  void navigator.clipboard.writeText(info.wifiPassword).then(done, done);
+                } else done();
+              }}
             >
-              {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
-              {copied ? t("copied") : t("copyPassword")}
+              {copied ? <Check aria-hidden className="size-4" /> : <Wifi aria-hidden className="size-4" />}
+              {t("wifiConnect")}
             </button>
+          </div>
+          {copied && (
+            <div role="status" className="flex flex-col gap-1.5 border-t border-line pt-3 text-[15px]">
+              <p className="font-medium">{info.wifiPassword ? t("wifiCopied") : t("wifiOpen")}</p>
+              <p className="text-muted">{t("wifiSteps", { name: info.wifiName })}</p>
+              <p className="text-sm text-faint">{t("wifiTip")}</p>
+            </div>
           )}
         </div>
       )}

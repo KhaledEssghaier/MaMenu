@@ -103,7 +103,7 @@ export function TablesPrint() {
       {tables === null && !error && <p className="no-print text-muted">{tCommon("loading")}</p>}
       {tables !== null && chosen.length === 0 && <p className="no-print text-muted">{t("printEmpty")}</p>}
 
-      <div className="w-full overflow-x-auto pb-2 print:overflow-visible">
+      <div className="w-full overflow-x-auto pb-2 print:overflow-visible print:pb-0">
         <div className="mx-auto flex w-max flex-col gap-6 print:block print:w-auto">
           {pages.map((page, p) => (
             <section
