@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { api, ApiError } from "@/lib/api";
 
@@ -24,6 +25,7 @@ export function QrLanding() {
   const t = useTranslations("qrLanding");
   const params = useParams<{ token: string }>();
   const token = params.token;
+  const router = useRouter();
   const [state, setState] = useState<{ target?: QrTarget; error?: "invalid" | "network" }>({});
 
   useEffect(() => {
@@ -37,6 +39,8 @@ export function QrLanding() {
           // navigation privée : la table sera redemandée
         }
         setState({ target });
+        // Ouvre le menu du café (préparé à l'avance : affichage immédiat)
+        router.replace(`/m/${target.slug}`);
       })
       .catch((err) => {
         if (!cancelled) setState({ error: err instanceof ApiError && err.status === 404 ? "invalid" : "network" });
@@ -44,7 +48,7 @@ export function QrLanding() {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, router]);
 
   const { target, error } = state;
   return (
@@ -72,8 +76,8 @@ export function QrLanding() {
             <p className="text-xl font-semibold text-crema">
               {target.kind === "takeaway" ? t("takeaway") : target.tableName}
             </p>
-            <p role="status" className="alert-ok mt-2">
-              {t("menuSoon")}
+            <p role="status" className="mt-2 text-muted">
+              {t("opening")}
             </p>
           </div>
         )}

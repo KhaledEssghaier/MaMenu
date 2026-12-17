@@ -234,6 +234,22 @@ describe.skipIf(!MENU_URL || !EST_URL || !ADMIN_URL)("éditeur de menu (base ré
     expect(rows[0].photo_url).toBeNull();
   });
 
+  it("11. menu public : sans connexion, catégories masquées et vides exclues, rien d'interne", async () => {
+    await request(menu).patch(`/categories/${catId}`).set(asA).send({ active: false }).expect(204);
+    const res = await request(menu).get(`/public/${cafeA}`).expect(200);
+    expect(res.headers["cache-control"]).toContain("max-age=30");
+    const ids = res.body.categories.map((c: { id: string }) => c.id);
+    expect(ids).not.toContain(catId);
+    expect(res.body.categories.length).toBeGreaterThan(0);
+    const product = res.body.categories[0].products[0];
+    expect(Object.keys(product).sort()).toEqual(
+      ["available", "badges", "description", "id", "name", "optionGroups", "photoUrl", "prepMinutes", "price"].sort(),
+    );
+    expect(typeof product.price).toBe("number");
+    await request(menu).patch(`/categories/${catId}`).set(asA).send({ active: true }).expect(204);
+    await request(menu).get("/public/pas-un-uuid").expect(400);
+  });
+
   it("9. change l'ordre des catégories, masque une catégorie, supprime avec ses produits", async () => {
     const res = await request(menu).get(`/pro?establishmentId=${cafeA}`).set(asA).expect(200);
     const ids = res.body.categories.map((c: { id: string }) => c.id).reverse();

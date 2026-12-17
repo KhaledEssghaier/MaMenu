@@ -102,6 +102,13 @@ describe.skipIf(!EST_URL || !ADMIN_URL)("tables et QR (base réelle)", () => {
     await request(app).get(`/${cafe}/tables`).expect(401);
   });
 
+  it("6. fiche publique d'un café par son adresse, sans connexion", async () => {
+    const res = await request(app).get("/public/cafe-tables-test").expect(200);
+    expect(res.body).toEqual({ id: cafe, name: "Café Tables Test", slug: "cafe-tables-test", city: null });
+    await request(app).get("/public/inconnu-xyz").expect(404);
+    await request(app).get("/public/'%20or%201=1").expect(404);
+  });
+
   it("5. supprime une table, mais jamais « À emporter »", async () => {
     const list = await request(app).get(`/${cafe}/tables`).set(asA).expect(200);
     const takeaway = list.body.tables.find((t: { kind: string }) => t.kind === "takeaway");

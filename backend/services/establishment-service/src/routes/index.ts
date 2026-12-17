@@ -94,6 +94,23 @@ export function createRouter({ db }: ServiceContext): Router {
     }),
   );
 
+  // Fiche publique d'un café, lue par le menu client (/m/<adresse>)
+  router.get(
+    "/public/:slug",
+    handle(async (req, res) => {
+      const slug = req.params.slug;
+      if (typeof slug !== "string" || !/^[a-z0-9-]{3,60}$/.test(slug)) {
+        throw new HttpError(404, "not_found", "Café introuvable");
+      }
+      const { rows } = await database().query(
+        "select id, name, slug, city from public.establishments where slug = $1",
+        [slug],
+      );
+      if (!rows[0]) throw new HttpError(404, "not_found", "Café introuvable");
+      res.set("cache-control", "public, max-age=60").json(rows[0]);
+    }),
+  );
+
   // Tables et QR codes
   router.use(createTablesRouter(database));
 

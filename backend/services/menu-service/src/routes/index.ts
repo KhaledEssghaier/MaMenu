@@ -141,6 +141,20 @@ export function createMenuRouter({ db, checkOwnership, photos = null }: MenuDepe
   );
 
   // -------------------------------------------------------------------
+  // Menu public, lu par les clients (sans connexion) : catégories visibles,
+  // produits avec photo et options ; « Nouveau » disparaît après 30 jours.
+  // -------------------------------------------------------------------
+  router.get(
+    "/public/:establishmentId",
+    handle(async (req, res) => {
+      const establishmentId = parseInput(uuid, req.params.establishmentId);
+      res.set("cache-control", "public, max-age=30").json({
+        categories: publicMenu(await loadMenu(database(), establishmentId, { includeInactive: false })),
+      });
+    }),
+  );
+
+  // -------------------------------------------------------------------
   // Catégories
   // -------------------------------------------------------------------
   router.post(
@@ -592,4 +606,25 @@ export async function loadMenu(
     active: c.active,
     products: productsByCategory.get(c.id) ?? [],
   }));
+}
+
+/** Ce que voit le client : rien d'interne (poste, ordre), pas de catégorie vide. */
+export function publicMenu(categories: MenuCategory[], today = new Date().toISOString().slice(0, 10)) {
+  return categories
+    .filter((c) => c.products.length > 0)
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      products: c.products.map((p) => ({
+        id: p.id,
+        name: p.name,
+        description: p.description,
+        photoUrl: p.photoUrl,
+        price: p.price,
+        available: p.available,
+        prepMinutes: p.prepMinutes,
+        badges: p.badges.filter((b) => b !== "new" || !p.newUntil || p.newUntil >= today),
+        optionGroups: p.optionGroups,
+      })),
+    }));
 }

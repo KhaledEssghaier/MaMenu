@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Eye, EyeOff, ImagePlus, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { refreshPublicMenu } from "@/app/actions/public-menu";
 import { compressPhoto, PhotoError } from "@/lib/photo";
 import { usePro, useAction } from "./pro/shell";
 import { IconButton, NoCafe } from "./tables-manager";
@@ -70,7 +71,7 @@ export function MenuEditor() {
   const tCommon = useTranslations("common");
   const tBadges = useTranslations("badges");
   const locale = useLocale();
-  const { cafe, cafes, call } = usePro();
+  const { cafe, cafes, call, token } = usePro();
   const { busy, run } = useAction();
   const confirm = useConfirm();
 
@@ -80,17 +81,19 @@ export function MenuEditor() {
   /** Produit en cours d'édition : existant, ou nouveau dans une catégorie */
   const [editing, setEditing] = useState<{ product: Product | null; categoryId: string } | null>(null);
 
+  /** Relit le menu ; après une modification, prépare aussi le menu public pour les clients. */
   const reload = useCallback(
-    async (id: string) => {
+    async (id: string, publish = true) => {
       const res = await call<{ categories: Category[] }>(`/menu/pro?establishmentId=${id}`);
       setMenu(res.categories);
+      if (publish && cafe && token) void refreshPublicMenu(cafe.slug, token).catch(() => undefined);
     },
-    [call],
+    [call, cafe, token],
   );
 
   useEffect(() => {
     if (!cafe) return;
-    void run(() => reload(cafe.id));
+    void run(() => reload(cafe.id, false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cafe?.id]);
 
@@ -163,8 +166,9 @@ export function MenuEditor() {
       async () => {
         try {
           await call(`/menu/products/${product.id}/availability`, { method: "PATCH", body: { available } });
+          if (cafe && token) void refreshPublicMenu(cafe.slug, token).catch(() => undefined);
         } catch (err) {
-          if (cafeId) await reload(cafeId);
+          if (cafeId) await reload(cafeId, false);
           throw err;
         }
       },

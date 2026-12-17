@@ -37,5 +37,5 @@ export function useOwner() {
     [token, logout],
   );
 
-  return { ready: token !== null, email: owner?.name ?? "", call, logout };
+  return { ready: token !== null, email: owner?.name ?? "", token, call, logout };
 }
