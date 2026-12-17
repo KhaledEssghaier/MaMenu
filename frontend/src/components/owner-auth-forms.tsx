@@ -83,7 +83,7 @@ function PasswordField({
         aria-describedby={help ? "password-help" : undefined}
       />
       {help && (
-        <p id="password-help" className="mt-1 text-sm text-stone-500">
+        <p id="password-help" className="mt-1 text-sm text-muted">
           {help}
         </p>
       )}
@@ -120,16 +120,16 @@ export function OwnerLoginForm() {
         {t("login")}
       </button>
       <div className="flex flex-col gap-2 text-sm">
-        <Link href="/mot-de-passe" className="text-accent underline-offset-2 hover:underline">
+        <Link href="/mot-de-passe" className="text-crema underline-offset-2 hover:underline">
           {t("forgot")}
         </Link>
-        <p className="text-stone-600">
+        <p className="text-muted">
           {t("noAccount")}{" "}
-          <Link href="/inscription" className="font-semibold text-accent underline-offset-2 hover:underline">
+          <Link href="/inscription" className="font-semibold text-crema underline-offset-2 hover:underline">
             {t("createAccount")}
           </Link>
         </p>
-        <p className="text-stone-500">{t("staffAccess")}</p>
+        <p className="text-muted">{t("staffAccess")}</p>
       </div>
     </form>
   );
@@ -175,9 +175,9 @@ export function OwnerSignupForm() {
       <button type="submit" className="btn-primary w-full" disabled={busy}>
         {t("signup")}
       </button>
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-muted">
         {t("haveAccount")}{" "}
-        <Link href="/connexion" className="font-semibold text-accent underline-offset-2 hover:underline">
+        <Link href="/connexion" className="font-semibold text-crema underline-offset-2 hover:underline">
           {t("login")}
         </Link>
       </p>
@@ -215,7 +215,7 @@ export function PasswordResetForm() {
       <button type="submit" className="btn-primary w-full" disabled={busy}>
         {t("sendLink")}
       </button>
-      <Link href="/connexion" className="text-sm text-accent underline-offset-2 hover:underline">
+      <Link href="/connexion" className="text-sm text-crema underline-offset-2 hover:underline">
         {t("backToLogin")}
       </Link>
     </form>
@@ -280,7 +280,7 @@ export function ConfirmEmail() {
         {t("confirmButton")}
       </button>
       {error && (
-        <Link href="/connexion" className="text-sm text-accent underline-offset-2 hover:underline">
+        <Link href="/connexion" className="text-sm text-crema underline-offset-2 hover:underline">
           {t("backToLogin")}
         </Link>
       )}

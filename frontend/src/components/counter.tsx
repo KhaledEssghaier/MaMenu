@@ -13,11 +13,18 @@ interface StaffMember {
   role: string;
 }
 
-/** Fond sombre du comptoir (maquettes Comptoir-PIN / Mobile-PIN). */
+/** Écran du comptoir (tablette ou téléphone posé au comptoir). */
 function CounterShell({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("counter");
   return (
-    <main className="flex flex-1 flex-col bg-[#0F1115] px-4 py-6 text-[#FAFAF9]">
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5">{children}</div>
+    <main className="flex flex-1 flex-col px-4 py-6">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5">
+        <p className="text-lg font-semibold tracking-tight">
+          Ma<span className="text-crema">Menu</span>{" "}
+          <span className="text-sm font-normal text-faint">· {t("title")}</span>
+        </p>
+        {children}
+      </div>
     </main>
   );
 }
@@ -56,10 +63,10 @@ export function DeviceLinkForm() {
   return (
     <CounterShell>
       <h1 className="text-2xl font-bold">{t("linkTitle")}</h1>
-      <p className="text-stone-400">{t("linkSubtitle")}</p>
-      <form onSubmit={submit} className="flex flex-col gap-4 rounded-[28px] bg-[#16181D] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,.06)]">
+      <p className="text-faint">{t("linkSubtitle")}</p>
+      <form onSubmit={submit} className="flex flex-col gap-4 card p-5">
         <div>
-          <label htmlFor="link-code" className="mb-1.5 block text-sm font-medium text-stone-300">
+          <label htmlFor="link-code" className="label">
             {t("code")}
           </label>
           <input
@@ -72,11 +79,11 @@ export function DeviceLinkForm() {
             maxLength={6}
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-            className="h-16 w-full rounded-2xl bg-[#1C1F26] text-center text-3xl font-bold tracking-[0.4em] text-white outline-none focus-visible:ring-4 focus-visible:ring-orange-700/50"
+            className="field num h-16 text-center text-3xl font-semibold tracking-[0.4em]"
           />
         </div>
         <div>
-          <label htmlFor="link-label" className="mb-1.5 block text-sm font-medium text-stone-300">
+          <label htmlFor="link-label" className="label">
             {t("label")}
           </label>
           <input
@@ -85,11 +92,11 @@ export function DeviceLinkForm() {
             placeholder={t("labelPlaceholder")}
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            className="h-12 w-full rounded-xl bg-[#1C1F26] px-3 text-white placeholder:text-stone-500 outline-none focus-visible:ring-4 focus-visible:ring-orange-700/50"
+            className="field"
           />
         </div>
         {error && (
-          <p role="alert" className="rounded-xl bg-red-950/60 p-3 text-red-200">
+          <p role="alert" className="alert-error">
             {error}
           </p>
         )}
@@ -216,7 +223,7 @@ export function CounterLogin() {
     return (
       <CounterShell>
         <h1 className="text-2xl font-bold">{t("title")}</h1>
-        <p className="text-stone-300">{tDevice("notLinked")}</p>
+        <p className="text-faint">{tDevice("notLinked")}</p>
         <Link href="/comptoir/lier" className="btn-primary">
           {tDevice("goLink")}
         </Link>
@@ -229,17 +236,17 @@ export function CounterLogin() {
       <CounterShell>
         <div className="flex items-center gap-3">
           <div className="me-auto">
-            <p className="text-sm text-stone-400">{t("online")}</p>
+            <p className="text-sm text-faint">{t("online")}</p>
             <h1 className="text-2xl font-bold">{t("hello", { name: onDuty.name ?? "" })}</h1>
           </div>
-          <button type="button" onClick={() => void lock()} className="h-12 rounded-2xl bg-[#1C1F26] px-4 font-semibold">
+          <button type="button" onClick={() => void lock()} className="btn-secondary">
             {t("lock")}
           </button>
         </div>
-        <section className="flex flex-1 flex-col items-center justify-center gap-2 rounded-[28px] bg-[#16181D] p-6 text-center">
+        <section className="flex flex-1 flex-col items-center justify-center gap-2 card p-6 text-center">
           <h2 className="text-xl font-bold">{tDevice("serviceTitle")}</h2>
-          <p className="text-stone-400">{tDevice("serviceText")}</p>
-          <p className="text-sm text-stone-500">
+          <p className="text-faint">{tDevice("serviceText")}</p>
+          <p className="text-sm text-muted">
             {tDevice("sessionEnds", { time: format.dateTime(new Date(onDuty.expiresAt), { timeStyle: "short" }) })}
           </p>
         </section>
@@ -250,14 +257,14 @@ export function CounterLogin() {
   return (
     <CounterShell>
       <div>
-        <p className="text-sm text-stone-400">
+        <p className="text-sm text-faint">
           {t("title")} · {device.label}
         </p>
         <h1 className="text-2xl font-bold">{t("whoIsOnDuty")}</h1>
       </div>
 
-      {roster === null && !error && <p className="text-stone-400">{tCommon("loading")}</p>}
-      {roster && roster.length === 0 && <p className="text-stone-300">{tDevice("noStaff")}</p>}
+      {roster === null && !error && <p className="text-faint">{tCommon("loading")}</p>}
+      {roster && roster.length === 0 && <p className="text-faint">{tDevice("noStaff")}</p>}
 
       {roster && roster.length > 0 && (
         <div className="flex gap-2.5 overflow-x-auto pb-1" role="radiogroup" aria-label={t("whoIsOnDuty")}>
@@ -274,12 +281,12 @@ export function CounterLogin() {
                   setPin("");
                   setError(null);
                 }}
-                className={`flex h-16 shrink-0 items-center gap-2.5 rounded-2xl bg-[#1C1F26] px-3.5 font-semibold ${
-                  active ? "border-2 border-[var(--accent)]" : "border border-[#2A2E36]"
+                className={`flex h-16 shrink-0 items-center gap-2.5 rounded-2xl border bg-raised px-3.5 font-medium ${
+                  active ? "border-crema" : "border-line"
                 }`}
               >
                 <span
-                  className={`flex size-9 items-center justify-center rounded-full ${active ? "bg-[var(--accent)]" : "bg-stone-700"}`}
+                  className={`flex size-9 items-center justify-center rounded-full ${active ? "bg-crema text-crema-ink" : "bg-line"}`}
                   aria-hidden
                 >
                   {m.name.slice(0, 1).toUpperCase()}
@@ -292,20 +299,20 @@ export function CounterLogin() {
       )}
 
       {selected && (
-        <section className="flex flex-1 flex-col items-center gap-5 rounded-[28px] bg-[#16181D] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,.06),0_30px_60px_-30px_rgba(0,0,0,.9)]">
+        <section className="flex flex-1 flex-col items-center gap-5 card p-5">
           <div className="text-center">
             <h2 className="text-xl font-bold">{t("hello", { name: selected.name })}</h2>
-            <p className="text-sm text-stone-400">{t("enterPin")}</p>
+            <p className="text-sm text-faint">{t("enterPin")}</p>
           </div>
           <div className="flex gap-4" role="img" aria-label={t("pinDigits", { count: pin.length })} dir="ltr">
             {[0, 1, 2, 3].map((i) => (
               <span
                 key={i}
-                className={`size-3.5 rounded-full ${i < pin.length ? "bg-[#FAFAF9]" : "border-2 border-stone-500"}`}
+                className={`size-3.5 rounded-full ${i < pin.length ? "bg-crema" : "border-2 border-line"}`}
               />
             ))}
           </div>
-          <p aria-live="assertive" className="min-h-6 text-center text-red-300">
+          <p aria-live="assertive" className="min-h-6 text-center text-danger">
             {error}
           </p>
           <div className="grid w-full grid-cols-3 gap-3" dir="ltr">
@@ -316,7 +323,7 @@ export function CounterLogin() {
             ))}
             <button
               type="button"
-              className="h-[68px] text-sm font-medium text-stone-400"
+              className="h-[68px] text-sm font-medium text-faint"
               onClick={() => {
                 setSelected(null);
                 setPin("");
@@ -339,7 +346,7 @@ export function CounterLogin() {
         </section>
       )}
       {!selected && error && (
-        <p role="alert" className="rounded-xl bg-red-950/60 p-3 text-red-200">
+        <p role="alert" className="alert-error">
           {error}
         </p>
       )}

@@ -5,9 +5,9 @@ import { useFormatter, useTranslations } from "next-intl";
 import { fetchServicesHealth, type ServicesHealth, type ServiceState } from "@/lib/api";
 
 const DOT: Record<ServiceState, string> = {
-  ok: "bg-emerald-500",
-  degraded: "bg-amber-500",
-  down: "bg-red-500",
+  ok: "bg-ok",
+  degraded: "bg-crema",
+  down: "bg-danger",
 };
 
 export function ServicesStatus() {
@@ -58,13 +58,13 @@ export function ServicesStatus() {
   return (
     <section className="flex flex-col gap-4" aria-live="polite">
       {failed && (
-        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+        <p role="alert" className="alert-error">
           {t("unreachable")}
         </p>
       )}
 
       {health && (
-        <ul className="divide-y rounded-2xl border bg-white">
+        <ul className="card divide-y divide-line">
           <Row name={t("gateway")} state="ok" label={t("ok")} />
           {health.services.map((s) => (
             <Row key={s.name} name={s.name} state={s.status} label={t(s.status)} />
@@ -72,13 +72,13 @@ export function ServicesStatus() {
         </ul>
       )}
 
-      <div className="flex items-center justify-between gap-4 text-sm text-stone-500">
+      <div className="flex items-center justify-between gap-4 text-sm text-muted">
         <span>{checkedAt && t("checkedAt", { time: format.dateTime(checkedAt, { timeStyle: "medium" }) })}</span>
         <button
           type="button"
           onClick={() => void load()}
           disabled={loading}
-          className="min-h-11 rounded-lg border px-4 font-medium text-stone-800 disabled:opacity-50"
+          className="btn-secondary"
         >
           {t("refresh")}
         </button>
@@ -90,7 +90,7 @@ export function ServicesStatus() {
 function Row({ name, state, label }: { name: string; state: ServiceState; label: string }) {
   return (
     <li className="flex items-center justify-between gap-4 px-4 py-3">
-      <span className="font-mono text-sm" dir="ltr">
+      <span className="text-sm text-muted" dir="ltr">
         {name}
       </span>
       <span className="flex items-center gap-2 text-sm">

@@ -455,7 +455,10 @@
       "title": "التقييمات",
       "alerts": "تنبيهات فورية",
       "googleLink": "رابط صفحتك على Google"
-    }
+    },
+    "cafe": "المقهى",
+    "noCafe": "أنشئ مقهاك أولاً للمتابعة.",
+    "createCafe": "إنشاء مقهاي"
   },
   "admin": {
     "title": "الإدارة",
@@ -651,7 +654,43 @@
     "manageTeam": "إدارة الفريق",
     "addAnother": "إضافة مقهى آخر",
     "loading": "جارٍ التحميل…",
-    "wakeUp": "الخادم يستيقظ، قد يستغرق ذلك دقيقة."
+    "wakeUp": "الخادم يستيقظ، قد يستغرق ذلك دقيقة.",
+    "welcomeTitle": "مرحبًا بك في MaMenu",
+    "setupIntro": "اتبع هذه الخطوات ليطلب زبائنك من طاولتهم.",
+    "allDone": "كل شيء جاهز: يمكن لزبائنك المسح والطلب.",
+    "setupTitle": "البدء",
+    "setupProgress": "{done} من {total} خطوات",
+    "stepDone": "تم",
+    "current": "المقهى المعروض",
+    "switchTo": "عرض",
+    "cafeNamePlaceholder": "مقهى الياسمين",
+    "steps": {
+      "menu": {
+        "title": "إنشاء القائمة",
+        "text": "ابدأ من القائمة التجريبية أو من الصفر.",
+        "action": "فتح القائمة"
+      },
+      "photos": {
+        "title": "إضافة الصور",
+        "text": "صورة لكل منتج تُشجّع على الطلب.",
+        "action": "إضافة الصور"
+      },
+      "tables": {
+        "title": "إضافة الطاولات",
+        "text": "طاولة واحدة، رمز QR واحد. أضفها حسب المنطقة.",
+        "action": "إضافة الطاولات"
+      },
+      "print": {
+        "title": "طباعة رموز QR",
+        "text": "ورقة A4 أو ملصقات أو صور للمطبعة.",
+        "action": "طباعة"
+      },
+      "team": {
+        "title": "إضافة الفريق",
+        "text": "يحصل كل نادل على رمز PIN لجهاز الكاونتر.",
+        "action": "إضافة الفريق"
+      }
+    }
   },
   "teamPage": {
     "title": "الفريق",
@@ -681,7 +720,13 @@
     "revokeAll": "فصل كل الفريق",
     "revokeAllConfirm": "فصل كل الموظفين الآن؟ سيُعيدون إدخال رموزهم.",
     "revokedCount": "{count, plural, zero {لا توجد جلسة مفتوحة.} one {أُغلقت جلسة واحدة.} two {أُغلقت جلستان.} few {أُغلقت # جلسات.} many {أُغلقت # جلسة.} other {أُغلقت # جلسة.}}",
-    "revokeDelay": "يسري خلال 30 ثانية."
+    "revokeDelay": "يسري خلال 30 ثانية.",
+    "membersHelp": "يدخل كل موظف إلى جهاز الكاونتر برمز PIN الخاص به.",
+    "removeTitle": "إزالة «{label}»؟",
+    "removed": "تمت إزالة «{label}».",
+    "activeLabel": "{name} مفعّل",
+    "pinHelp": "4 أرقام تُعطى للموظف.",
+    "newPinFor": "رمز PIN جديد لـ {name}"
   },
   "device": {
     "linkTitle": "ربط هذا الجهاز",
@@ -713,8 +758,8 @@
     "moveUp": "إلى الأعلى",
     "moveDown": "إلى الأسفل",
     "rename": "إعادة التسمية",
-    "deleteCategoryConfirm": "حذف الصنف « {name} » ومنتجاته ({count})؟",
-    "deleteProductConfirm": "حذف « {name} »؟",
+    "deleteCategoryConfirm": "{count, plural, =0 {الفئة فارغة.} one {سيُحذف منتجها أيضًا.} other {ستُحذف منتجاتها الـ# أيضًا.}}",
+    "deleteProductConfirm": "سيُحذف المنتج وصورته من القائمة.",
     "noProducts": "لا توجد منتجات في هذا الصنف.",
     "editProduct": "تعديل المنتج",
     "newProduct": "منتج جديد",
@@ -750,7 +795,24 @@
     "removePhoto": "حذف الصورة",
     "photoHelp": "الصورة المربعة أو العريضة تظهر بشكل أفضل. يتم تصغيرها قبل الإرسال.",
     "photoWorking": "جارٍ تجهيز الصورة…",
-    "photoReady": "الصورة جاهزة ({kb} كيلوبايت): سيتم إرسالها عند الحفظ."
+    "photoReady": "الصورة جاهزة ({kb} كيلوبايت): سيتم إرسالها عند الحفظ.",
+    "summary": "{categories, plural, one {فئة واحدة} other {# فئات}}، {products, plural, one {منتج واحد} other {# منتجات}}",
+    "startEmpty": "البدء من الصفر",
+    "productCount": "{count, plural, =0 {لا منتجات} one {منتج واحد} other {# منتجات}}",
+    "hiddenHelp": "مخفية عن الزبائن",
+    "categoryAdded": "تمت إضافة الفئة «{name}».",
+    "deleteCategoryTitle": "حذف «{name}»؟",
+    "deleted": "تم حذف «{name}».",
+    "backInStock": "«{name}» متوفر من جديد.",
+    "markedSoldOut": "«{name}» نفد.",
+    "hiddenDone": "«{name}» مخفية عن الزبائن.",
+    "shownDone": "«{name}» ظاهرة للزبائن.",
+    "availableLabel": "{name} متوفر",
+    "newCategoryPlaceholder": "مشروبات باردة، حلويات…",
+    "savedProduct": "تم حفظ «{name}».",
+    "deleteProductTitle": "حذف «{name}»؟",
+    "namePlaceholder": "قهوة بالحليب",
+    "descriptionPlaceholder": "ما يجب أن يعرفه الزبون: المكونات، الحجم…"
   },
   "tablesPage": {
     "nav": "الطاولات",
@@ -774,9 +836,9 @@
     "png": "صورة PNG",
     "poster": "ملصق",
     "regenerate": "رمز جديد",
-    "regenerateConfirm": "إنشاء رمز QR جديد لـ «{name}»؟ الرمز القديم لن يعمل بعد الآن وستحتاج لطباعة الجديد.",
+    "regenerateConfirm": "الرمز القديم لن يعمل بعد الآن. يجب طباعة الجديد ووضعه على الطاولة.",
     "regenerated": "تم إنشاء رمز جديد لـ «{name}». لا تنسَ طباعته.",
-    "deleteConfirm": "حذف «{name}»؟ رمزها لن يعمل بعد الآن.",
+    "deleteConfirm": "رمزها لن يعمل بعد الآن. الطلبات السابقة تبقى في السجل.",
     "saved": "تم الحفظ.",
     "addMany": "إضافة عدة طاولات",
     "prefix": "الاسم",
@@ -797,7 +859,23 @@
     "printTip": "نصيحة: في نافذة الطباعة اختر «حفظ كـ PDF» لإرساله إلى المطبعة، وأزِل «الرؤوس والتذييلات».",
     "printCount": "{count, plural, =0 {لا طاولة} one {طاولة واحدة} other {# طاولات}} · {pages, plural, one {صفحة واحدة} other {# صفحات}}",
     "printEmpty": "لا توجد طاولة مفعّلة للطباعة.",
-    "printPage": "الصفحة {page}"
+    "printPage": "الصفحة {page}",
+    "addTables": "إضافة طاولات",
+    "printFormats": "أشكال الطباعة",
+    "formatHelp": {
+      "sheet": "6 رموز في الورقة، للقص والوضع على الطاولات",
+      "a5": "لافتة لكل طاولة، أوضح",
+      "a4": "ملصق كبير للباب أو الواجهة"
+    },
+    "tableCount": "{count, plural, one {طاولة واحدة} other {# طاولات}}",
+    "regenerateTitle": "رمز جديد لـ «{name}»؟",
+    "deleteTitle": "حذف «{name}»؟",
+    "deleted": "تم حذف «{name}».",
+    "activeLabel": "الطاولة {name} مفعّلة",
+    "active": "مفعّلة",
+    "zoneHelp": "اختياري. تُجمَّع الطاولات حسب المنطقة.",
+    "added": "تمت إضافة «{name}».",
+    "editTitle": "تعديل «{name}»"
   },
   "qrLanding": {
     "checking": "جارٍ التحقق من رمز QR…",
@@ -809,5 +887,42 @@
     "networkTitle": "لا يوجد اتصال",
     "networkText": "تحقق من اتصالك بالإنترنت ثم أعد المحاولة.",
     "retry": "إعادة المحاولة"
+  },
+  "ticket": {
+    "label": "مثال على تذكرة طلب",
+    "number": "رقم 27",
+    "table": "الطاولة 4",
+    "time": "12:42 · منذ دقيقة",
+    "item1": "كابوسان",
+    "item1Note": "كبير",
+    "item2": "كريب نوتيلا موز",
+    "item2Note": "إضافة لوز",
+    "item3": "عصير ليمون",
+    "total": "المجموع",
+    "status": "طلب جديد · بانتظار القبول"
+  },
+  "landing": {
+    "createCafe": "إنشاء مقهاي",
+    "languagesTitle": "القائمة بلغة الزبون",
+    "languagesText": "يمكن لكل منتج أن يحمل اسمه بالفرنسية والعربية والإنجليزية. هاتف الزبون يختار اللغة، والعربية تُعرض من اليمين إلى اليسار.",
+    "qrTitle": "رمز QR لكل طاولة، جاهز للطباعة",
+    "qrText": "ورقة A4 أو ملصقات أو صور للمطبعة. الرمز المنسوخ أو التالف يُستبدل بنقرة، والقديم يتوقف عن العمل.",
+    "ctaTitle": "جرّب MaMenu في مقهاك",
+    "ctaText": "14 يومًا مجانًا. القائمة التجريبية جاهزة: يكفي أن تعدّلها.",
+    "madeIn": "صُنع في تونس",
+    "footerNav": "روابط",
+    "counter": "الكاونتر",
+    "status": "حالة الخدمة",
+    "phone": {
+      "table": "الطاولة 4",
+      "cafe": "مقهى الياسمين",
+      "category": "قهوة",
+      "category2": "كريب",
+      "item1": "إكسبريس",
+      "item2": "كابوسان",
+      "item3": "قهوة بالحليب",
+      "new": "جديد",
+      "cart": "عرض الطلب · 3"
+    }
   }
 }

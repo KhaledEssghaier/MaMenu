@@ -455,7 +455,10 @@
       "title": "Avis",
       "alerts": "Alertes en temps réel",
       "googleLink": "Lien vers votre fiche Google"
-    }
+    },
+    "cafe": "Café",
+    "noCafe": "Créez d'abord votre café pour continuer.",
+    "createCafe": "Créer mon café"
   },
   "admin": {
     "title": "Administration",
@@ -651,7 +654,43 @@
     "manageTeam": "Gérer l'équipe",
     "addAnother": "Ajouter un autre café",
     "loading": "Chargement…",
-    "wakeUp": "Le serveur se réveille, cela peut prendre jusqu'à une minute."
+    "wakeUp": "Le serveur se réveille, cela peut prendre jusqu'à une minute.",
+    "welcomeTitle": "Bienvenue sur MaMenu",
+    "setupIntro": "Suivez ces étapes pour que vos clients commandent depuis leur table.",
+    "allDone": "Tout est prêt : vos clients peuvent scanner et commander.",
+    "setupTitle": "Mise en route",
+    "setupProgress": "{done} sur {total} étapes",
+    "stepDone": "fait",
+    "current": "Café affiché",
+    "switchTo": "Afficher",
+    "cafeNamePlaceholder": "Café des Jasmins",
+    "steps": {
+      "menu": {
+        "title": "Créer le menu",
+        "text": "Partez du menu de démonstration ou de zéro.",
+        "action": "Ouvrir le menu"
+      },
+      "photos": {
+        "title": "Ajouter des photos",
+        "text": "Une photo par produit donne envie de commander.",
+        "action": "Ajouter des photos"
+      },
+      "tables": {
+        "title": "Ajouter vos tables",
+        "text": "Une table, un QR code. Ajoutez-les par zone.",
+        "action": "Ajouter des tables"
+      },
+      "print": {
+        "title": "Imprimer les QR codes",
+        "text": "Planche A4, affiches ou images pour l'imprimeur.",
+        "action": "Imprimer"
+      },
+      "team": {
+        "title": "Ajouter l'équipe",
+        "text": "Chaque serveur reçoit un code PIN pour la tablette du comptoir.",
+        "action": "Ajouter l'équipe"
+      }
+    }
   },
   "teamPage": {
     "title": "Équipe",
@@ -681,7 +720,13 @@
     "revokeAll": "Déconnecter toute l'équipe",
     "revokeAllConfirm": "Déconnecter tous les employés maintenant ? Ils devront retaper leur PIN.",
     "revokedCount": "{count, plural, =0 {Aucune session ouverte.} one {# session fermée.} other {# sessions fermées.}}",
-    "revokeDelay": "Effectif sous 30 secondes."
+    "revokeDelay": "Effectif sous 30 secondes.",
+    "membersHelp": "Chaque employé se connecte à la tablette du comptoir avec son code PIN.",
+    "removeTitle": "Retirer « {label} » ?",
+    "removed": "« {label} » retiré.",
+    "activeLabel": "{name} actif",
+    "pinHelp": "4 chiffres, à donner à l'employé.",
+    "newPinFor": "Nouveau PIN pour {name}"
   },
   "device": {
     "linkTitle": "Lier cet appareil",
@@ -713,8 +758,8 @@
     "moveUp": "Monter",
     "moveDown": "Descendre",
     "rename": "Renommer",
-    "deleteCategoryConfirm": "Supprimer la catégorie « {name} » et ses {count} produits ?",
-    "deleteProductConfirm": "Supprimer « {name} » ?",
+    "deleteCategoryConfirm": "{count, plural, =0 {La catégorie est vide.} one {Son produit sera aussi supprimé.} other {Ses # produits seront aussi supprimés.}}",
+    "deleteProductConfirm": "Le produit et sa photo seront supprimés du menu.",
     "noProducts": "Aucun produit dans cette catégorie.",
     "editProduct": "Modifier le produit",
     "newProduct": "Nouveau produit",
@@ -750,7 +795,24 @@
     "removePhoto": "Retirer la photo",
     "photoHelp": "Une photo carrée ou en largeur rend mieux. Elle est réduite avant l'envoi.",
     "photoWorking": "Préparation de la photo…",
-    "photoReady": "Photo prête ({kb} Ko) : elle sera envoyée à l'enregistrement."
+    "photoReady": "Photo prête ({kb} Ko) : elle sera envoyée à l'enregistrement.",
+    "summary": "{categories, plural, one {# catégorie} other {# catégories}}, {products, plural, one {# produit} other {# produits}}",
+    "startEmpty": "Partir de zéro",
+    "productCount": "{count, plural, =0 {Aucun produit} one {# produit} other {# produits}}",
+    "hiddenHelp": "masquée aux clients",
+    "categoryAdded": "Catégorie « {name} » ajoutée.",
+    "deleteCategoryTitle": "Supprimer « {name} » ?",
+    "deleted": "« {name} » supprimé.",
+    "backInStock": "« {name} » est de nouveau disponible.",
+    "markedSoldOut": "« {name} » est marqué épuisé.",
+    "hiddenDone": "« {name} » est masquée aux clients.",
+    "shownDone": "« {name} » est visible par les clients.",
+    "availableLabel": "{name} disponible",
+    "newCategoryPlaceholder": "Boissons fraîches, Desserts…",
+    "savedProduct": "« {name} » enregistré.",
+    "deleteProductTitle": "Supprimer « {name} » ?",
+    "namePlaceholder": "Café crème",
+    "descriptionPlaceholder": "Ce que le client doit savoir : ingrédients, taille…"
   },
   "tablesPage": {
     "nav": "Tables",
@@ -774,9 +836,9 @@
     "png": "Image PNG",
     "poster": "Affiche",
     "regenerate": "Nouveau QR",
-    "regenerateConfirm": "Créer un nouveau QR pour « {name} » ? L'ancien QR ne marchera plus : il faudra imprimer le nouveau.",
+    "regenerateConfirm": "L'ancien QR ne marchera plus. Il faudra imprimer le nouveau et le poser sur la table.",
     "regenerated": "Nouveau QR créé pour « {name} ». Pensez à l'imprimer.",
-    "deleteConfirm": "Supprimer « {name} » ? Son QR ne marchera plus.",
+    "deleteConfirm": "Son QR ne marchera plus. Les commandes passées restent dans l'historique.",
     "saved": "Enregistré.",
     "addMany": "Ajouter plusieurs tables",
     "prefix": "Nom",
@@ -797,7 +859,23 @@
     "printTip": "Astuce : dans la fenêtre d'impression, choisissez « Enregistrer en PDF » pour l'envoyer à un imprimeur. Décochez « En-têtes et pieds de page ».",
     "printCount": "{count, plural, =0 {aucune table} one {# table} other {# tables}} · {pages, plural, one {# page} other {# pages}}",
     "printEmpty": "Aucune table active à imprimer.",
-    "printPage": "Page {page}"
+    "printPage": "Page {page}",
+    "addTables": "Ajouter des tables",
+    "printFormats": "Formats d'impression",
+    "formatHelp": {
+      "sheet": "6 QR par feuille, à découper et poser sur les tables",
+      "a5": "Un chevalet par table, plus visible",
+      "a4": "Grande affiche pour la porte ou la vitrine"
+    },
+    "tableCount": "{count, plural, one {# table} other {# tables}}",
+    "regenerateTitle": "Nouveau QR pour « {name} » ?",
+    "deleteTitle": "Supprimer « {name} » ?",
+    "deleted": "« {name} » supprimée.",
+    "activeLabel": "Table {name} active",
+    "active": "Active",
+    "zoneHelp": "Facultatif. Les tables sont regroupées par zone.",
+    "added": "« {name} » ajoutée.",
+    "editTitle": "Modifier « {name} »"
   },
   "qrLanding": {
     "checking": "Vérification du QR code…",
@@ -809,5 +887,42 @@
     "networkTitle": "Pas de connexion",
     "networkText": "Vérifiez votre connexion internet puis réessayez.",
     "retry": "Réessayer"
+  },
+  "ticket": {
+    "label": "Exemple de ticket de commande",
+    "number": "N° 27",
+    "table": "Table 4",
+    "time": "12:42 · il y a 1 min",
+    "item1": "Capucin",
+    "item1Note": "Grand",
+    "item2": "Crêpe Nutella banane",
+    "item2Note": "Supplément amandes",
+    "item3": "Citronnade",
+    "total": "Total",
+    "status": "Nouvelle commande · à accepter"
+  },
+  "landing": {
+    "createCafe": "Créer mon café",
+    "languagesTitle": "Le menu dans la langue du client",
+    "languagesText": "Chaque produit peut avoir son nom en français, en arabe et en anglais. Le téléphone du client choisit la langue, et l'arabe s'affiche de droite à gauche.",
+    "qrTitle": "Un QR par table, prêt à imprimer",
+    "qrText": "Planche A4, affiches ou images pour l'imprimeur. Un QR copié ou abîmé se remplace en un clic, l'ancien ne marche plus.",
+    "ctaTitle": "Essayez MaMenu dans votre café",
+    "ctaText": "14 jours gratuits. Le menu de démonstration est déjà prêt : il ne reste qu'à l'adapter.",
+    "madeIn": "Fait en Tunisie",
+    "footerNav": "Liens",
+    "counter": "Comptoir",
+    "status": "État du service",
+    "phone": {
+      "table": "Table 4",
+      "cafe": "Café des Jasmins",
+      "category": "Cafés",
+      "category2": "Crêpes",
+      "item1": "Express",
+      "item2": "Capucin",
+      "item3": "Café crème",
+      "new": "Nouveau",
+      "cart": "Voir la commande · 3"
+    }
   }
 }

@@ -1,157 +1,460 @@
 @import "tailwindcss";
+@import "@fontsource-variable/readex-pro";
 
-/* Couleurs de l'app (Pro, Admin, Comptoir). Le menu client utilise les variables --menu-* des thèmes. */
+/* =====================================================================
+   MaMenu — « Comptoir du soir »
+   Interface sombre et chaude : anthracite, texte couleur lait, accent
+   « crema » (ambre du café). Une seule famille, Readex Pro, dessinée pour
+   l'arabe et le latin : le français et l'arabe ont la même voix.
+   Le menu client utilisera ses propres variables --menu-* (thèmes).
+   ===================================================================== */
 :root {
-  --background: #eceef2;
-  --foreground: #1c1917;
-  --accent: #c2410c;
+  color-scheme: dark;
+  --ink: #16181b; /* fond de page */
+  --surface: #1e2125; /* panneaux, cartes */
+  --raised: #272b30; /* champs, survol, éléments posés */
+  --line: #343a40; /* traits et bordures */
+  --line-strong: #4a5158;
+  --fg: #eee8df; /* texte principal : lait */
+  --muted: #a7acb2; /* texte secondaire */
+  --faint: #737a81; /* texte discret, désactivé */
+  --crema: #e8a33d; /* accent : boutons principaux, sélection */
+  --crema-strong: #f2b65c;
+  --crema-ink: #1d1407; /* texte posé sur la crema */
+  --crema-soft: rgba(232, 163, 61, 0.14);
+  --ok: #7dbe8c; /* disponible, réussi */
+  --ok-soft: rgba(125, 190, 140, 0.14);
+  --danger: #f07a6a;
+  --danger-soft: rgba(240, 122, 106, 0.13);
+  --accent: var(--crema);
+  --radius: 12px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-accent: var(--accent);
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-crema: var(--crema);
+  --color-crema-strong: var(--crema-strong);
+  --color-crema-ink: var(--crema-ink);
+  --color-crema-soft: var(--crema-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-accent: var(--crema);
+  --font-sans: "Readex Pro Variable", system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
 }
 
+html {
+  background: var(--ink);
+}
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  background: var(--ink);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01";
+}
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3 {
+  letter-spacing: 0;
+}
+::selection {
+  background: var(--crema);
+  color: var(--crema-ink);
 }
 
-/* Arabe : police adaptée */
-[dir="rtl"] body {
-  font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-}
-
-/* ---------------------------------------------------------------------
-   Style moderne « 3D » des espaces Pro et Comptoir (maquettes)
-   --------------------------------------------------------------------- */
 @layer components {
-  /* Carte claire en relief */
+  /* Panneau : surface plate, bordure fine. La hiérarchie vient des titres, pas des ombres. */
+  .card,
   .card-3d {
-    background: #ffffff;
-    border-radius: 20px;
-    box-shadow:
-      inset 0 1px 0 #ffffff,
-      0 1px 2px rgba(17, 24, 39, 0.06),
-      0 14px 32px -14px rgba(17, 24, 39, 0.28);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
   }
-  /* Bouton principal */
-  .btn-primary {
+
+  /* Boutons */
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-danger {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 48px;
-    padding: 0 20px;
-    border-radius: 14px;
-    background: var(--accent);
-    color: #fff;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius);
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--crema);
+    color: var(--crema-ink);
     font-weight: 600;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.25),
-      0 3px 0 #8a2e08,
-      0 12px 22px -12px rgba(194, 65, 12, 0.8);
-    transition: transform 0.08s ease, box-shadow 0.08s ease;
   }
-  .btn-primary:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 0 #8a2e08;
+  .btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--crema-strong);
   }
-  .btn-primary:disabled {
-    opacity: 0.55;
-  }
-  /* Bouton secondaire */
+  .btn-secondary,
   .btn-ghost {
+    background: var(--raised);
+    color: var(--fg);
+    border: 1px solid var(--line);
+  }
+  .btn-secondary:hover:not(:disabled),
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--line-strong);
+  }
+  .btn-quiet {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     gap: 6px;
-    min-height: 44px;
-    padding: 0 14px;
-    border-radius: 12px;
-    background: #fff;
-    color: #1c1917;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 14px;
     font-weight: 500;
-    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.12), inset 0 0 0 1px #e3e6eb;
+  }
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--raised);
+    color: var(--fg);
   }
   .btn-danger {
-    color: #b91c1c;
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
   }
-  /* Champ de saisie */
+  .btn-danger:hover:not(:disabled) {
+    background: var(--danger-soft);
+  }
+  .btn-sm {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+  .btn-icon {
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0;
+  }
+  :is(.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-quiet):disabled,
+  :is(.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-quiet)[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Champs */
   .field {
     width: 100%;
-    min-height: 48px;
+    min-height: 46px;
     padding: 0 14px;
-    border-radius: 12px;
-    background: #f4f5f7;
-    color: #1c1917;
-    box-shadow: inset 0 1px 3px rgba(17, 24, 39, 0.14);
+    border-radius: var(--radius);
+    background: var(--raised);
+    color: var(--fg);
+    border: 1px solid var(--line);
     outline: none;
+    transition: border-color 0.15s ease;
+  }
+  textarea.field {
+    padding-block: 10px;
+    line-height: 1.5;
+  }
+  .field::placeholder {
+    color: var(--faint);
+  }
+  .field:hover {
+    border-color: var(--line-strong);
   }
   .field:focus-visible {
-    box-shadow: inset 0 1px 3px rgba(17, 24, 39, 0.14), 0 0 0 3px rgba(194, 65, 12, 0.35);
+    border-color: var(--crema);
+    box-shadow: 0 0 0 3px var(--crema-soft);
+  }
+  .field:user-invalid {
+    border-color: var(--danger);
+  }
+  select.field {
+    appearance: none;
+    padding-inline-end: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a7acb2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+  [dir="rtl"] select.field {
+    background-position: left 12px center;
   }
   .label {
     display: block;
     margin-bottom: 6px;
     font-size: 14px;
     font-weight: 500;
-    color: #44403c;
+    color: var(--muted);
   }
-  /* Touche du clavier PIN (comptoir, fond sombre) */
+  .help {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--faint);
+  }
+
+  /* Pastilles d'information */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    background: var(--raised);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .badge-crema {
+    background: var(--crema-soft);
+    color: var(--crema);
+    border-color: transparent;
+  }
+  .badge-ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+    border-color: transparent;
+  }
+  .badge-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: transparent;
+  }
+
+  /* Messages dans la page (les confirmations passent par les notifications) */
+  .alert-error,
+  .alert-ok,
+  .alert-info {
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 15px;
+  }
+  .alert-error {
+    background: var(--danger-soft);
+    color: #ffb4a9;
+    border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  }
+  .alert-ok {
+    background: var(--ok-soft);
+    color: #b5e3c0;
+    border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+  }
+  .alert-info {
+    background: var(--raised);
+    color: var(--muted);
+    border: 1px solid var(--line);
+  }
+
+  /* Case à cocher et interrupteur */
+  .check {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--crema);
+  }
+  .switch {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--line-strong);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--fg);
+    transition: transform 0.15s ease;
+  }
+  .switch:checked {
+    background: var(--ok);
+  }
+  .switch:checked::after {
+    transform: translateX(18px);
+    background: #fff;
+  }
+  [dir="rtl"] .switch:checked::after {
+    transform: translateX(-18px);
+  }
+  .switch:disabled {
+    opacity: 0.5;
+  }
+
+  /* Touche du clavier PIN (comptoir) */
   .key {
     height: 68px;
-    border-radius: 18px;
-    background: #1c1f26;
-    color: #fafaf9;
+    border-radius: 16px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    color: var(--fg);
     font-size: 26px;
-    font-weight: 600;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.07),
-      0 3px 0 #07080a,
-      0 14px 24px -12px rgba(0, 0, 0, 0.8);
-    transition: transform 0.06s ease;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 0.1s ease,
+      transform 0.06s ease;
   }
   .key:active:not(:disabled) {
-    transform: translateY(2px);
+    transform: scale(0.97);
+    background: var(--line);
   }
   .key:disabled {
     opacity: 0.5;
   }
-  .alert-error {
-    border-radius: 12px;
-    padding: 12px 14px;
-    background: #fef2f2;
-    color: #991b1b;
-    box-shadow: inset 0 0 0 1px #fecaca;
+
+  /* Squelette de chargement */
+  .skeleton {
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--surface) 0%, var(--raised) 50%, var(--surface) 100%);
+    background-size: 200% 100%;
+    animation: skeleton 1.4s ease-in-out infinite;
   }
-  .alert-ok {
-    border-radius: 12px;
-    padding: 12px 14px;
-    background: #ecfdf5;
-    color: #065f46;
-    box-shadow: inset 0 0 0 1px #a7f3d0;
+
+  /* Prix et nombres alignés */
+  .num {
+    font-variant-numeric: tabular-nums;
   }
+}
+
+@keyframes skeleton {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Fenêtres (confirmation, panneau produit) : <dialog> natif */
+dialog.modal,
+dialog.sheet {
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 0;
+  max-width: none;
+  max-height: none;
+}
+dialog.modal {
+  margin: auto;
+  width: min(440px, calc(100vw - 32px));
+  border-radius: 18px;
+}
+dialog.sheet {
+  margin: 0;
+  margin-inline-start: auto;
+  height: 100dvh;
+  width: min(560px, 100vw);
+  border-radius: 0;
+  border-block: 0;
+  border-inline-end: 0;
+}
+dialog::backdrop {
+  background: rgba(8, 9, 10, 0.66);
+}
+dialog[open].sheet {
+  animation: sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog[open].modal {
+  animation: modal-in 0.16s ease-out;
+}
+@keyframes sheet-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+[dir="rtl"] dialog[open].sheet {
+  animation-name: sheet-in-rtl;
+}
+@keyframes sheet-in-rtl {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+@keyframes modal-in {
+  from {
+    transform: scale(0.97);
+    opacity: 0;
+  }
+}
+
+/* Zone des notifications : au premier plan, sans le style par défaut des « popover » */
+.toasts {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+}
+.toasts:popover-open {
+  display: flex;
 }
 
 /* Focus clavier visible partout */
 :focus-visible {
-  outline: 3px solid rgba(194, 65, 12, 0.45);
+  outline: 2px solid var(--crema);
   outline-offset: 2px;
+}
+.field:focus-visible {
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn-primary,
-  .key {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-/* Impression des QR codes : seules les pages à imprimer, sans fond ni ombre */
+/* Impression des QR codes : pages blanches, sans l'interface autour */
 .print-page {
-  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08), 0 8px 24px rgba(17, 24, 39, 0.1);
+  color: #14161b;
+  box-shadow: 0 2px 30px rgba(0, 0, 0, 0.45);
   break-after: page;
 }
 @media print {
@@ -161,6 +464,7 @@ body {
   html,
   body {
     background: #fff !important;
+    color: #14161b;
   }
   .print-page {
     box-shadow: none;
