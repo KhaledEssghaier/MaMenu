@@ -51,13 +51,13 @@ export function QrLanding() {
     <main className="flex flex-1 items-center justify-center px-4 py-10">
       <div className="card-3d w-full max-w-md p-6 text-center sm:p-8">
         <p className="mb-6 text-lg font-bold tracking-tight">
-          Ma<span className="text-accent">Menu</span>
+          Ma<span className="text-crema">Menu</span>
         </p>
-        {!target && !error && <p className="text-stone-600">{t("checking")}</p>}
+        {!target && !error && <p className="text-muted">{t("checking")}</p>}
         {error && (
           <div className="flex flex-col gap-3">
             <h1 className="text-2xl font-bold">{error === "invalid" ? t("invalidTitle") : t("networkTitle")}</h1>
-            <p className="text-stone-600">{error === "invalid" ? t("invalidText") : t("networkText")}</p>
+            <p className="text-muted">{error === "invalid" ? t("invalidText") : t("networkText")}</p>
             {error === "network" && (
               <button type="button" className="btn-primary" onClick={() => window.location.reload()}>
                 {t("retry")}
@@ -67,9 +67,9 @@ export function QrLanding() {
         )}
         {target && (
           <div className="flex flex-col gap-3">
-            <p className="text-stone-600">{t("welcome")}</p>
+            <p className="text-muted">{t("welcome")}</p>
             <h1 className="text-3xl font-bold">{target.establishmentName}</h1>
-            <p className="text-xl font-semibold text-accent">
+            <p className="text-xl font-semibold text-crema">
               {target.kind === "takeaway" ? t("takeaway") : target.tableName}
             </p>
             <p role="status" className="alert-ok mt-2">

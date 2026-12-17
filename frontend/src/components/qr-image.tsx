@@ -15,7 +15,7 @@ export function QrImage({ url, label, className }: { url: string; label: string;
       cancelled = true;
     };
   }, [url]);
-  if (!src) return <span aria-hidden className={`block bg-stone-100 ${className ?? ""}`} />;
+  if (!src) return <span aria-hidden className={`block bg-raised ${className ?? ""}`} />;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt={label} className={className} />;
 }

@@ -455,7 +455,10 @@
       "title": "Reviews",
       "alerts": "Real-time alerts",
       "googleLink": "Link to your Google listing"
-    }
+    },
+    "cafe": "Café",
+    "noCafe": "Create your café first to continue.",
+    "createCafe": "Create my café"
   },
   "admin": {
     "title": "Administration",
@@ -651,7 +654,43 @@
     "manageTeam": "Manage the team",
     "addAnother": "Add another café",
     "loading": "Loading…",
-    "wakeUp": "The server is waking up, this can take up to a minute."
+    "wakeUp": "The server is waking up, this can take up to a minute.",
+    "welcomeTitle": "Welcome to MaMenu",
+    "setupIntro": "Follow these steps so your customers can order from their table.",
+    "allDone": "All set: your customers can scan and order.",
+    "setupTitle": "Getting started",
+    "setupProgress": "{done} of {total} steps",
+    "stepDone": "done",
+    "current": "Shown café",
+    "switchTo": "Show",
+    "cafeNamePlaceholder": "Jasmine Café",
+    "steps": {
+      "menu": {
+        "title": "Create the menu",
+        "text": "Start from the demo menu or from scratch.",
+        "action": "Open the menu"
+      },
+      "photos": {
+        "title": "Add photos",
+        "text": "A photo per product makes people want to order.",
+        "action": "Add photos"
+      },
+      "tables": {
+        "title": "Add your tables",
+        "text": "One table, one QR code. Add them by zone.",
+        "action": "Add tables"
+      },
+      "print": {
+        "title": "Print the QR codes",
+        "text": "A4 sheet, posters or images for a print shop.",
+        "action": "Print"
+      },
+      "team": {
+        "title": "Add your team",
+        "text": "Each waiter gets a PIN for the counter tablet.",
+        "action": "Add the team"
+      }
+    }
   },
   "teamPage": {
     "title": "Team",
@@ -681,7 +720,13 @@
     "revokeAll": "Sign out the whole team",
     "revokeAllConfirm": "Sign out all staff now? They will need to enter their PIN again.",
     "revokedCount": "{count, plural, =0 {No open session.} one {# session closed.} other {# sessions closed.}}",
-    "revokeDelay": "Takes effect within 30 seconds."
+    "revokeDelay": "Takes effect within 30 seconds.",
+    "membersHelp": "Each staff member signs in on the counter tablet with their PIN.",
+    "removeTitle": "Remove “{label}”?",
+    "removed": "“{label}” removed.",
+    "activeLabel": "{name} active",
+    "pinHelp": "4 digits, to give to the staff member.",
+    "newPinFor": "New PIN for {name}"
   },
   "device": {
     "linkTitle": "Link this device",
@@ -713,8 +758,8 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "rename": "Rename",
-    "deleteCategoryConfirm": "Delete the category “{name}” and its {count} products?",
-    "deleteProductConfirm": "Delete “{name}”?",
+    "deleteCategoryConfirm": "{count, plural, =0 {The category is empty.} one {Its product will be deleted too.} other {Its # products will be deleted too.}}",
+    "deleteProductConfirm": "The product and its photo will be removed from the menu.",
     "noProducts": "No products in this category.",
     "editProduct": "Edit product",
     "newProduct": "New product",
@@ -750,7 +795,24 @@
     "removePhoto": "Remove photo",
     "photoHelp": "Square or landscape photos look best. It is resized before upload.",
     "photoWorking": "Preparing the photo…",
-    "photoReady": "Photo ready ({kb} KB): it will be uploaded when you save."
+    "photoReady": "Photo ready ({kb} KB): it will be uploaded when you save.",
+    "summary": "{categories, plural, one {# category} other {# categories}}, {products, plural, one {# product} other {# products}}",
+    "startEmpty": "Start from scratch",
+    "productCount": "{count, plural, =0 {No products} one {# product} other {# products}}",
+    "hiddenHelp": "hidden from customers",
+    "categoryAdded": "Category “{name}” added.",
+    "deleteCategoryTitle": "Delete “{name}”?",
+    "deleted": "“{name}” deleted.",
+    "backInStock": "“{name}” is available again.",
+    "markedSoldOut": "“{name}” is marked sold out.",
+    "hiddenDone": "“{name}” is hidden from customers.",
+    "shownDone": "“{name}” is visible to customers.",
+    "availableLabel": "{name} available",
+    "newCategoryPlaceholder": "Cold drinks, Desserts…",
+    "savedProduct": "“{name}” saved.",
+    "deleteProductTitle": "Delete “{name}”?",
+    "namePlaceholder": "Café au lait",
+    "descriptionPlaceholder": "What customers should know: ingredients, size…"
   },
   "tablesPage": {
     "nav": "Tables",
@@ -774,9 +836,9 @@
     "png": "PNG image",
     "poster": "Poster",
     "regenerate": "New QR",
-    "regenerateConfirm": "Create a new QR for “{name}”? The old QR will stop working: you will need to print the new one.",
+    "regenerateConfirm": "The old QR will stop working. You will need to print the new one and place it on the table.",
     "regenerated": "New QR created for “{name}”. Remember to print it.",
-    "deleteConfirm": "Delete “{name}”? Its QR will stop working.",
+    "deleteConfirm": "Its QR will stop working. Past orders stay in the history.",
     "saved": "Saved.",
     "addMany": "Add several tables",
     "prefix": "Name",
@@ -797,7 +859,23 @@
     "printTip": "Tip: in the print window, choose “Save as PDF” to send it to a print shop. Untick “Headers and footers”.",
     "printCount": "{count, plural, =0 {no table} one {# table} other {# tables}} · {pages, plural, one {# page} other {# pages}}",
     "printEmpty": "No active table to print.",
-    "printPage": "Page {page}"
+    "printPage": "Page {page}",
+    "addTables": "Add tables",
+    "printFormats": "Print formats",
+    "formatHelp": {
+      "sheet": "6 QR codes per sheet, to cut and place on tables",
+      "a5": "One table tent per table, easier to see",
+      "a4": "Large poster for the door or window"
+    },
+    "tableCount": "{count, plural, one {# table} other {# tables}}",
+    "regenerateTitle": "New QR for “{name}”?",
+    "deleteTitle": "Delete “{name}”?",
+    "deleted": "“{name}” deleted.",
+    "activeLabel": "Table {name} active",
+    "active": "Active",
+    "zoneHelp": "Optional. Tables are grouped by zone.",
+    "added": "“{name}” added.",
+    "editTitle": "Edit “{name}”"
   },
   "qrLanding": {
     "checking": "Checking the QR code…",
@@ -809,5 +887,42 @@
     "networkTitle": "No connection",
     "networkText": "Check your internet connection and try again.",
     "retry": "Try again"
+  },
+  "ticket": {
+    "label": "Sample order ticket",
+    "number": "No. 27",
+    "table": "Table 4",
+    "time": "12:42 · 1 min ago",
+    "item1": "Cappuccino",
+    "item1Note": "Large",
+    "item2": "Nutella banana crêpe",
+    "item2Note": "Extra almonds",
+    "item3": "Lemonade",
+    "total": "Total",
+    "status": "New order · to accept"
+  },
+  "landing": {
+    "createCafe": "Create my café",
+    "languagesTitle": "The menu in your customer's language",
+    "languagesText": "Each product can have its name in French, Arabic and English. The customer's phone picks the language, and Arabic reads right to left.",
+    "qrTitle": "One QR per table, ready to print",
+    "qrText": "A4 sheet, posters or images for a print shop. A copied or damaged QR is replaced in one tap, and the old one stops working.",
+    "ctaTitle": "Try MaMenu in your café",
+    "ctaText": "14 days free. The demo menu is ready: you only need to adapt it.",
+    "madeIn": "Made in Tunisia",
+    "footerNav": "Links",
+    "counter": "Counter",
+    "status": "Service status",
+    "phone": {
+      "table": "Table 4",
+      "cafe": "Jasmine Café",
+      "category": "Coffee",
+      "category2": "Crêpes",
+      "item1": "Espresso",
+      "item2": "Cappuccino",
+      "item3": "Café au lait",
+      "new": "New",
+      "cart": "View order · 3"
+    }
   }
 }
